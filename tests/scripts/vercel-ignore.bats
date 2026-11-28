@@ -3,7 +3,7 @@
 setup() {
   SCRIPT="$BATS_TEST_DIRNAME/../../scripts/vercel-ignore.sh"
   REPO="$(mktemp -d)"
-  cd "$REPO"
+  cd "$REPO" || return 1
   git init -q
   git config user.email t@example.com
   git config user.name t
