@@ -2,3 +2,8 @@
 strictPeerDependencies: true
 engineStrict: true
 minimumReleaseAge: 4320 # minutes = 3 days
+overrides:
+  # GHSA-9wv6-86v2-598j (high, ReDoS): @vercel/routing-utils@6.6.1 pins path-to-regexp 6.1.0.
+  # 6.3.0 is the patched release in the same major and is already what routing-utils uses internally.
+  # Review-by 2027-02-26: drop once @vercel/routing-utils ships with >=6.3.0.
+  "@vercel/routing-utils>path-to-regexp": 6.3.0
