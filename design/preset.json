@@ -1,0 +1,25 @@
+{
+  "code": "b3L1H2ZgRe",
+  "version": "b",
+  "command": "pnpm dlx shadcn@latest init --preset b3L1H2ZgRe",
+  "url": "https://ui.shadcn.com/create?preset=b3L1H2ZgRe",
+  "values": {
+    "style": "mira",
+    "baseColor": "mist",
+    "theme": "mist",
+    "chartColor": "mist",
+    "font": "inter",
+    "fontHeading": "jetbrains-mono",
+    "iconLibrary": "remixicon",
+    "radius": "default",
+    "menuColor": "default-translucent",
+    "menuAccent": "subtle"
+  },
+  "overrides": {
+    "note": "Discovery One keeps the Mira structure and the component set, and overrides tokens per game stage (tokens.css).",
+    "font": "Jost (Futura-style) replaces Inter and JetBrains Mono as body and heading face",
+    "radius": "2px",
+    "iconLibrary": "unchanged (remixicon); the prototype uses simple inline stand-ins"
+  },
+  "decodedWith": "shadcn preset decode b3L1H2ZgRe --json"
+}

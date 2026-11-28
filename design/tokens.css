@@ -1,0 +1,65 @@
+/*
+  Discovery One: design tokens
+  Base: shadcn preset b3L1H2ZgRe (style mira, base/theme mist, radius default).
+  Usage: put data-stage="1" .. "4" on any container (the game root, a kit, a dialog).
+  Every shadcn token is redefined per stage, so components never need stage-specific code.
+  Map these onto your real globals.css; names match shadcn's.
+*/
+:root {
+  --font-sans: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+  --font-heading: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+  --radius: 2px;
+  --bw: 1px;
+  --tt: uppercase;      /* heading text-transform */
+  --ls: .16em;          /* heading letter-spacing */
+  --success: #34a853;
+  --info: #2a7fd4;
+  --warning: #f2c200;
+  --glitch-red: #d4141c;   /* glitch colour split uses the film-console primaries, not neon */
+  --glitch-blue: #2a7fd4;
+}
+
+/* Stage 1 · Earth Orbit · Dawn: clean white mission console, eye dim */
+[data-stage="1"] {
+  --background: #f4f3ef; --foreground: #0b0b0b;
+  --card: #fff; --card-foreground: #0b0b0b;
+  --secondary: #ebeae4; --secondary-foreground: #0b0b0b;
+  --muted: #eeede8; --muted-foreground: #6b6a65;
+  --accent: #fbe9e8; --accent-foreground: #b50f17;
+  --border: #d8d6cf; --input: #c9c7bf; --ring: #d4141c;
+  --primary: #d4141c; --primary-foreground: #fff; --destructive: #d4141c;
+  --card-shadow: none; --sidebar: #fff; --toast-shadow: 0 8px 24px -12px #0006;
+}
+/* Stage 2 · Station · Cognition: black cockpit, flat red/yellow/blue readouts, eye lit */
+[data-stage="2"] {
+  --background: #0a0a0a; --foreground: #f2f0ea;
+  --card: #141414; --card-foreground: #f2f0ea;
+  --secondary: #1e1e1e; --secondary-foreground: #f2f0ea;
+  --muted: #181818; --muted-foreground: #8c8a82;
+  --accent: #2a0707; --accent-foreground: #ff4a3d;
+  --border: #2b2b2b; --input: #3a3a3a; --ring: #f2c200;
+  --primary: #d4141c; --primary-foreground: #fff; --destructive: #ff4a3d;
+  --card-shadow: none; --sidebar: #0f0f0f; --toast-shadow: 0 8px 24px -12px #000;
+}
+/* Stage 3 · Deep Space · Jupiter-class: corridor grid, black slab on the horizon */
+[data-stage="3"] {
+  --background: #000; --foreground: #f2f0ea;
+  --card: #0c0c0fd9; --card-foreground: #f2f0ea;
+  --secondary: #16161a; --secondary-foreground: #f2f0ea;
+  --muted: #101014; --muted-foreground: #7c7a80;
+  --accent: #0e1a2c; --accent-foreground: #5aa8ff;
+  --border: #26262d; --input: #3a3a44; --ring: #f2c200;
+  --primary: #f2f0ea; --primary-foreground: #000; --destructive: #ff4a3d;
+  --card-shadow: none; --sidebar: #050507; --toast-shadow: 0 8px 24px -12px #000;
+}
+/* Stage 4 · Beyond The Infinite: slit-scan colour tunnel behind pale panels */
+[data-stage="4"] {
+  --background: #f7f5f0; --foreground: #111;
+  --card: #fffffff0; --card-foreground: #111;
+  --secondary: #efede6; --secondary-foreground: #111;
+  --muted: #f2f0ea; --muted-foreground: #77746b;
+  --accent: #fbe9e8; --accent-foreground: #b50f17;
+  --border: #cfcbc0; --input: #bdb9ae; --ring: #d4141c;
+  --primary: #111; --primary-foreground: #fff; --destructive: #d4141c;
+  --card-shadow: 0 10px 40px -16px #0008; --sidebar: #fffffff0; --toast-shadow: 0 10px 30px -10px #0009;
+}
