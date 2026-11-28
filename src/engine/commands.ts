@@ -1,0 +1,61 @@
+import type { BeltStructureId, FoldPerkId, UpgradeId } from "./content/types";
+import { err, type Result } from "./result";
+import type { EndingChoice, EngineCtx, EngineEvent, GameState } from "./state";
+
+export type { EngineCtx, EngineEvent };
+
+export type Command =
+  | { readonly kind: "press" }
+  | { readonly kind: "setPrice"; readonly price: number }
+  | { readonly kind: "buyStrip"; readonly lots: number }
+  | { readonly kind: "setAutoBuy"; readonly threshold: number; readonly maxPrice: number }
+  | { readonly kind: "fillOrder"; readonly orderId: number }
+  | { readonly kind: "buyCampaign" }
+  | { readonly kind: "buyPress"; readonly press: "bench" | "line" }
+  | { readonly kind: "commitForecast"; readonly bucket: number; readonly cycles: number }
+  | { readonly kind: "buyUpgrade"; readonly id: UpgradeId }
+  | { readonly kind: "buyMandate"; readonly id: UpgradeId }
+  | { readonly kind: "acquireSupplier"; readonly index: number }
+  | { readonly kind: "build"; readonly structure: BeltStructureId; readonly qty: number }
+  | { readonly kind: "bindRegion"; readonly region: number }
+  | { readonly kind: "chooseEnding"; readonly choice: EndingChoice }
+  | { readonly kind: "buyFoldPerk"; readonly perk: FoldPerkId }
+  | { readonly kind: "beginAgain" };
+
+export type CommandErrorReason = "locked" | "unaffordable" | "owned" | "invalid";
+export type CommandError = { readonly reason: CommandErrorReason };
+
+function locked(): Result<void, CommandError> {
+  return err({ reason: "locked" });
+}
+
+/**
+ * Applies a command to the state (mutating it on success; an `err` leaves it untouched).
+ * Every handler is a stub until T07 (stages 1-2) and T09 (stages 3-4, ending, prestige) fill it in.
+ */
+export function dispatch(state: GameState, cmd: Command, ctx: EngineCtx): Result<void, CommandError> {
+  void state;
+  void ctx;
+  switch (cmd.kind) {
+    // T07
+    case "press":
+    case "setPrice":
+    case "buyStrip":
+    case "setAutoBuy":
+    case "fillOrder":
+    case "buyCampaign":
+    case "buyPress":
+    case "commitForecast":
+    case "buyUpgrade":
+    case "buyMandate":
+    case "acquireSupplier":
+      return locked();
+    // T09
+    case "build":
+    case "bindRegion":
+    case "chooseEnding":
+    case "buyFoldPerk":
+    case "beginAgain":
+      return locked();
+  }
+}
