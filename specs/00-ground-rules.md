@@ -12,7 +12,7 @@ These rules apply to every task. If a rule conflicts with a task file, the rule 
    - It greps (case-insensitive) `src/`, `e2e/`, `tests/` and `specs/tasks/` for these terms:
      `paperclip`, `yomi`, `hypnodrone`, `hypno`, `drifter`, `value drift`, `universe next door`, `universe within`,
      `token of goodwill`, `xavier`, `tothflag`, `decisionproblem`, `clipper`, `megaclipper`, `wirebuyer`.
-   - Allowed: `CREDITS.md`, `README.md`, and the single `CREDITS_URL` constant in `src/ui/about.ts`.
+   - Allowed: `CREDITS.md`, `README.md`, and the `CREDITS_URL` and `CREDIT_WORK` constants in `src/ui/about.ts`.
    - Exit 1 on any match, printing `file:line`.
 3. **Credit line.** README and the in-game About dialog show this line, linking to
    `https://www.decisionproblem.com/paperclips/index2.html`:

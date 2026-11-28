@@ -1,0 +1,319 @@
+/** Runes store: owns the engine state, runs the loop, exposes a ~10 Hz view model and `dispatch`. */
+import {
+  type Command,
+  type CommandError,
+  createCtx,
+  createInitialState,
+  decodeExport,
+  type EngineEvent,
+  encodeExport,
+  dispatch as engineDispatch,
+  tick as engineTick,
+  err,
+  type GameState,
+  INITIAL_PRESTIGE,
+  ok,
+  type Prestige,
+  type Result,
+  renderLogEntry,
+} from "./engine-adapter";
+import { getGlitchElapsed, type Stage, setGlitchElapsed, setGlitchPaused } from "./glitch";
+import { catchUp, createLoop, type Loop } from "./loop";
+import {
+  clearAll,
+  clearSave,
+  loadPrestige,
+  loadSave,
+  loadSettings,
+  type Settings,
+  writePrestige,
+  writeSave,
+  writeSettings,
+} from "./persistence";
+import { notify } from "./shell/notify";
+import { type PanelId, stageOf } from "./shell/panels";
+
+const VIEW_INTERVAL_MS = 100;
+const AUTOSAVE_GAME_SECONDS = 25;
+const LOG_LINES_SHOWN = 100;
+
+export type LogLine = { readonly id: number; readonly text: string };
+
+export type GameView = {
+  readonly phase: GameState["phase"];
+  readonly stage: Stage;
+  readonly t: number;
+  readonly staples: number;
+  readonly log: readonly LogLine[];
+};
+
+export type GameStatus = "loading" | "catching-up" | "ready";
+
+function newSeed(): number {
+  return Math.floor(Math.random() * 0x7fffffff);
+}
+
+function toView(state: GameState): GameView {
+  const start = Math.max(0, state.log.length - LOG_LINES_SHOWN);
+  return {
+    phase: state.phase,
+    stage: stageOf(state.phase),
+    t: state.t,
+    staples: state.res["staples"] ?? 0,
+    log: state.log.slice(start).map((entry, i) => ({ id: start + i, text: renderLogEntry(entry) })),
+  };
+}
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+class GameStore {
+  view = $state<GameView>(toView(createInitialState(0, INITIAL_PRESTIGE)));
+  status = $state<GameStatus>("loading");
+  settings = $state<Settings>({ reduceMotion: false, numberFormat: "short" });
+  activePanel = $state<PanelId>("desk");
+  catchUpProgress = $state(0);
+
+  #state: GameState = createInitialState(0, INITIAL_PRESTIGE);
+  #prestige: Prestige = INITIAL_PRESTIGE;
+  #loop: Loop | undefined;
+  #lastView = 0;
+  #sinceSave = 0;
+  #hiddenAt: number | undefined;
+  #isCatchingUp = false;
+  #isStarted = false;
+  #cleanup: (() => void) | undefined;
+
+  readonly #ctx = createCtx(0, (event) => this.#onEvent(event));
+
+  get isSaveUnavailable(): boolean {
+    return this.#saveFailed;
+  }
+  #saveFailed = false;
+
+  /** Boots the game: settings, save, offline catch-up, loop and persistence hooks. Returns a teardown function. */
+  start(): () => void {
+    if (this.#isStarted) {
+      return () => {};
+    }
+    this.#isStarted = true;
+
+    const stored = loadSettings();
+    this.settings = {
+      reduceMotion: stored.reduceMotion ?? prefersReducedMotion(),
+      numberFormat: stored.numberFormat ?? "short",
+    };
+    this.#applyMotion();
+
+    this.#prestige = loadPrestige() ?? INITIAL_PRESTIGE;
+    const saved = loadSave();
+    if (!saved.ok) {
+      if (saved.error.code === "storage-unavailable") {
+        this.#saveFailed = true;
+        notify("caution", "Saving is unavailable. The game will run, but progress will not be kept.");
+      } else {
+        notify("fault", "The saved game could not be read, so a new run was started.");
+      }
+      this.#state = createInitialState(newSeed(), this.#prestige);
+    } else if (saved.value === undefined) {
+      this.#state = createInitialState(newSeed(), this.#prestige);
+    } else {
+      this.#state = saved.value.state;
+      setGlitchElapsed(this.#state.play.glitchElapsedMs);
+    }
+    this.#refreshView();
+
+    this.#loop = createLoop({
+      onStep: (dt) => this.#step(dt),
+      onFrame: (now) => {
+        if (now - this.#lastView >= VIEW_INTERVAL_MS) {
+          this.#lastView = now;
+          this.#refreshView();
+        }
+      },
+      isRunning: () => !this.#isCatchingUp,
+    });
+
+    const onVisibility = (): void => {
+      if (document.hidden) {
+        this.#hiddenAt = Date.now();
+        this.saveNow();
+      } else if (this.#hiddenAt !== undefined) {
+        const away = (Date.now() - this.#hiddenAt) / 1000;
+        this.#hiddenAt = undefined;
+        void this.#runCatchUp(away);
+      }
+    };
+    const onPageHide = (): void => {
+      this.saveNow();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+
+    this.#cleanup = () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      this.#loop?.stop();
+      this.#isStarted = false;
+    };
+
+    const awaySeconds = saved.ok && saved.value !== undefined ? (Date.now() - saved.value.savedAt) / 1000 : 0;
+    void this.#runCatchUp(awaySeconds).then(() => this.#loop?.start());
+    return () => this.#cleanup?.();
+  }
+
+  dispatch(cmd: Command): Result<void, CommandError> {
+    const result = engineDispatch(this.#state, cmd, this.#ctx);
+    this.#refreshView();
+    return result;
+  }
+
+  setActivePanel(id: PanelId): void {
+    this.activePanel = id;
+  }
+
+  setReduceMotion(value: boolean): void {
+    this.settings = { ...this.settings, reduceMotion: value };
+    this.#applyMotion();
+    this.#persistSettings();
+  }
+
+  setNumberFormat(value: Settings["numberFormat"]): void {
+    this.settings = { ...this.settings, numberFormat: value };
+    this.#persistSettings();
+  }
+
+  saveNow(): boolean {
+    this.#state.play.glitchElapsedMs = getGlitchElapsed();
+    const a = writeSave(this.#state, Date.now());
+    const b = writePrestige(this.#prestige);
+    this.#sinceSave = 0;
+    if (!a.ok || !b.ok) {
+      if (!this.#saveFailed) {
+        notify("caution", "Saving is unavailable. Progress will not be kept.");
+      }
+      this.#saveFailed = true;
+      return false;
+    }
+    this.#saveFailed = false;
+    return true;
+  }
+
+  exportSave(): string {
+    this.#state.play.glitchElapsedMs = getGlitchElapsed();
+    return encodeExport(this.#state, Date.now());
+  }
+
+  importSave(text: string): Result<void, { readonly detail: string }> {
+    const decoded = decodeExport(text);
+    if (!decoded.ok) {
+      notify("fault", "That save could not be imported.");
+      return err({ detail: decoded.error.detail });
+    }
+    this.#state = decoded.value.state;
+    setGlitchElapsed(this.#state.play.glitchElapsedMs);
+    this.#refreshView();
+    this.saveNow();
+    notify("nominal", "Save imported.");
+    return ok(undefined);
+  }
+
+  /** Reset run: keeps prestige. */
+  resetRun(): void {
+    this.#state = createInitialState(newSeed(), this.#prestige);
+    setGlitchElapsed(0);
+    this.activePanel = "desk";
+    this.#refreshView();
+    this.saveNow();
+    notify("nominal", "A new run has begun.");
+  }
+
+  /** Wipe everything: save and prestige. */
+  wipeAll(): void {
+    this.#prestige = INITIAL_PRESTIGE;
+    const a = clearAll();
+    const b = clearSave();
+    this.#state = createInitialState(newSeed(), this.#prestige);
+    setGlitchElapsed(0);
+    this.activePanel = "desk";
+    this.#refreshView();
+    if (!a.ok || !b.ok) {
+      notify("caution", "Saved data could not be cleared.");
+    } else {
+      notify("nominal", "All saved data was cleared.");
+    }
+  }
+
+  #step(dt: number): void {
+    engineTick(this.#state, dt, this.#ctx);
+    if (!document.hidden) {
+      this.#state.play.activeSeconds += dt;
+    }
+    this.#sinceSave += dt;
+    if (this.#sinceSave >= AUTOSAVE_GAME_SECONDS) {
+      this.saveNow();
+    }
+  }
+
+  async #runCatchUp(awaySeconds: number): Promise<void> {
+    if (awaySeconds < 2 || this.#isCatchingUp) {
+      return;
+    }
+    this.#isCatchingUp = true;
+    setGlitchPaused(true);
+    this.status = "catching-up";
+    this.catchUpProgress = 0;
+    const before = this.#state.res["staples"] ?? 0;
+    try {
+      await catchUp(
+        awaySeconds,
+        (dt) => engineTick(this.#state, dt, this.#ctx),
+        (done, total) => {
+          this.catchUpProgress = total === 0 ? 1 : done / total;
+        },
+      );
+    } finally {
+      this.#isCatchingUp = false;
+      setGlitchPaused(false);
+      this.status = "ready";
+      this.#refreshView();
+    }
+    const gained = (this.#state.res["staples"] ?? 0) - before;
+    if (gained > 0) {
+      notify("nominal", `While you were away: +${Math.floor(gained).toLocaleString("en-US")} staples`);
+    }
+  }
+
+  #onEvent(event: EngineEvent): void {
+    if (event.kind === "phase") {
+      notify("nominal", `Stage ${stageOf(event.to)} begins.`);
+    }
+  }
+
+  #refreshView(): void {
+    this.view = toView(this.#state);
+    if (this.status === "loading") {
+      this.status = "ready";
+    }
+    document.documentElement.dataset["stage"] = String(this.view.stage);
+  }
+
+  #applyMotion(): void {
+    if (this.settings.reduceMotion) {
+      document.documentElement.dataset["motion"] = "off";
+    } else {
+      delete document.documentElement.dataset["motion"];
+    }
+  }
+
+  #persistSettings(): void {
+    const result = writeSettings(this.settings);
+    if (!result.ok && !this.#saveFailed) {
+      this.#saveFailed = true;
+      notify("caution", "Saving is unavailable. Settings will not be kept.");
+    }
+  }
+}
+
+export const game = new GameStore();
