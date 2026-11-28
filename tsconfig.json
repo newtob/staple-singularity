@@ -16,6 +16,7 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "types": ["node", "svelte", "vite/client"],
     "paths": { "$lib": ["./src/ui"], "$lib/*": ["./src/ui/*"] }
