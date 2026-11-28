@@ -13,7 +13,8 @@
       "!design",
       "!pnpm-lock.yaml",
       "!**/*.md",
-      "!specs"
+      "!specs",
+      "!.claude"
     ]
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
