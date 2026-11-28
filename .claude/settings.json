@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./.vercel/**)"]
+  },
+  "hooks": {
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v rtk >/dev/null 2>&1 && rtk prek run --files $(git diff HEAD --name-only) -q || prek run --files $(git diff HEAD --name-only) -q"
+          }
+        ]
+      }
+    ]
+  }
+}
