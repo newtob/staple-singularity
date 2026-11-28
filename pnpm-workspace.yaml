@@ -1,0 +1,4 @@
+# pnpm 11+ reads only auth/registry settings from .npmrc; everything else lives here.
+strictPeerDependencies: true
+engineStrict: true
+minimumReleaseAge: 4320 # minutes = 3 days
