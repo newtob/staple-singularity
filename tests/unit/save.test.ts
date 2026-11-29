@@ -17,8 +17,8 @@ import { makeEngine, setJsonPath } from "./helpers";
 function evolvedState() {
   const engine = makeEngine(99);
   for (let i = 0; i < 50; i++) tick(engine.state, 0.1, engine.ctx);
-  engine.state.log.push({ t: 1, message: "hello", params: { n: 3, s: "x" } });
-  engine.state.owned["u-a"] = 2;
+  engine.state.log.push({ t: 1, message: "msg-away", params: { n: 3, s: "x" } });
+  engine.state.owned["u-extra-bay"] = 2;
   engine.state.features["line-press"] = true;
   engine.state.milestones["ms-thousand"] = 12.5;
   return engine.state;
@@ -45,7 +45,7 @@ describe("save round trip", () => {
 
   it("round-trips non-ASCII log params", () => {
     const state = evolvedState();
-    state.log.push({ t: 2, message: "m", params: { who: "Zoë — 日本" } });
+    state.log.push({ t: 2, message: "msg-away", params: { who: "Zoë — 日本" } });
     const result = importSave(exportSave(state, 5));
     expect(result.ok && result.value.state.log.at(-1)?.params).toEqual({ who: "Zoë — 日本" });
   });

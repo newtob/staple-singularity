@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { MESSAGE_IDS } from "./messages";
+import { UPGRADE_IDS } from "./upgrades";
 
 export const RESOURCE_IDS = [
   "staples",
@@ -95,9 +97,9 @@ export const FOLD_PERK_IDS = [
 ] as const;
 export type FoldPerkId = (typeof FOLD_PERK_IDS)[number];
 
-/** Narrowed to literal unions by T08 once the content tables exist. */
-export type UpgradeId = string;
-export type MessageId = string;
+/** Literal unions derived from the content tables (`content/upgrades.ts`, `content/messages.ts`). */
+export type UpgradeId = (typeof UPGRADE_IDS)[number];
+export type MessageId = (typeof MESSAGE_IDS)[number];
 
 export type Condition =
   | { readonly kind: "phaseAtLeast"; readonly phase: Phase }
@@ -145,6 +147,8 @@ export const StatKeySchema = z.enum(STAT_KEYS);
 export const FeatureIdSchema = z.enum(FEATURE_IDS);
 export const StructureIdSchema = z.enum([...BELT_STRUCTURE_IDS, "bench", "line"]);
 export const MilestoneIdSchema = z.enum(MILESTONE_IDS);
+export const UpgradeIdSchema = z.enum(UPGRADE_IDS);
+export const MessageIdSchema = z.enum(MESSAGE_IDS);
 export const FoldPerkIdSchema = z.enum(FOLD_PERK_IDS);
 
 export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
@@ -152,7 +156,7 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.object({ kind: z.literal("phaseAtLeast"), phase: PhaseSchema }),
     z.object({ kind: z.literal("resourceAtLeast"), resource: ResourceIdSchema, value: z.number() }),
     z.object({ kind: z.literal("countAtLeast"), structure: StructureIdSchema, value: z.number() }),
-    z.object({ kind: z.literal("owned"), id: z.string() }),
+    z.object({ kind: z.literal("owned"), id: UpgradeIdSchema }),
     z.object({ kind: z.literal("milestone"), id: MilestoneIdSchema }),
     z.object({ kind: z.literal("all"), of: z.array(ConditionSchema) }),
     z.object({ kind: z.literal("any"), of: z.array(ConditionSchema) }),
@@ -164,7 +168,7 @@ export const EffectSchema: z.ZodType<Effect> = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("add"), stat: StatKeySchema, amount: z.number() }),
   z.object({ kind: z.literal("unlock"), feature: FeatureIdSchema }),
   z.object({ kind: z.literal("grant"), resource: ResourceIdSchema, amount: z.number() }),
-  z.object({ kind: z.literal("log"), message: z.string() }),
+  z.object({ kind: z.literal("log"), message: MessageIdSchema }),
 ]);
 
 export const CostSchema = z.object({
@@ -176,21 +180,21 @@ export const CostSchema = z.object({
 });
 
 export const UpgradeSchema = z.object({
-  id: z.string().min(1),
+  id: UpgradeIdSchema,
   category: z.enum(["production", "market", "compute", "supply", "autonomy", "belt", "cosmos"]),
   title: z.string().min(1),
   description: z.string().min(1),
   cost: CostSchema,
   visibleWhen: ConditionSchema,
-  requires: z.array(z.string()),
+  requires: z.array(UpgradeIdSchema),
   effects: z.array(EffectSchema),
   repeatable: z.object({ max: z.number().int().positive(), costGrowth: z.number().positive() }).optional(),
 });
 
-export const MilestoneSchema = z.object({ id: MilestoneIdSchema, when: ConditionSchema, message: z.string() });
+export const MilestoneSchema = z.object({ id: MilestoneIdSchema, when: ConditionSchema, message: MessageIdSchema });
 export const LabelSchema = z.object({ long: z.string().min(1), short: z.string().min(1) });
 export const MessageSchema = z.object({
-  id: z.string().min(1),
+  id: MessageIdSchema,
   text: z.string().min(1),
   tone: z.enum(["nominal", "advisory", "caution", "fault"]),
 });
