@@ -1,0 +1,133 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/game";
+
+/** Presses the real button `n` times in one go (a human would do the same with the Space key). */
+async function pressTimes(page: Page, n: number): Promise<void> {
+  await page.getByTestId("press").evaluate((el, count) => {
+    for (let i = 0; i < count; i++) {
+      if (el instanceof HTMLElement) {
+        el.click();
+      }
+    }
+  }, n);
+}
+
+test.describe("stage 1: the desk", () => {
+  test("pressing ten times makes ten staples from the strip", async ({ game, page }) => {
+    await game.goto();
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "0");
+    await pressTimes(page, 10);
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "10");
+    await expect(page.getByTestId("strip-count")).toHaveAttribute("data-value", "990");
+  });
+
+  test("a maximum price stops orders; a sensible price brings them", async ({ game, page }) => {
+    await game.goto();
+    await game.fastForward(0);
+    const priceInput = page.getByTestId("price-input");
+    await priceInput.fill("999");
+    await priceInput.blur();
+    await game.openPanel("orders");
+    await game.fastForward(20);
+    await expect(page.getByTestId("orders-empty")).toBeVisible();
+    await expect(page.getByTestId("log")).toContainText("Pricing exceeds market tolerance");
+
+    await game.openPanel("desk");
+    await priceInput.fill("0.05");
+    await priceInput.blur();
+    await game.openPanel("orders");
+    // ORDER_INTERVAL_BASE is 8 s, so an order must appear within 16 s.
+    await game.fastForward(16);
+    await expect(page.locator('[data-testid^="order-row-"]').first()).toBeVisible();
+  });
+
+  test("filling an order pays qty x price and adds reputation", async ({ game, page }) => {
+    await game.importSave("desk");
+    const price = 0.0687;
+    const rep0 = await game.value("reputation");
+    const credits0 = await game.value("credits");
+
+    // Order 4 is an office order for 168 staples. Make them by pressing, then fill it.
+    await pressTimes(page, 170);
+    await game.openPanel("orders");
+    const row = page.getByTestId("order-row-4");
+    await expect(row).toBeVisible();
+    const fill = page.getByTestId("fill-4");
+    await expect(fill).toBeEnabled();
+    await fill.click();
+    await expect(row).toBeHidden();
+
+    await game.openPanel("desk");
+    await expect.poll(() => game.value("credits")).toBeCloseTo(credits0 + 168 * price, 2);
+    await expect.poll(() => game.value("reputation")).toBeCloseTo(rep0 + 2, 1);
+  });
+
+  test("an unfilled order expires and costs reputation", async ({ game, page }) => {
+    await game.importSave("desk-order-expiring");
+    await expect.poll(() => game.value("reputation"), { timeout: 15_000 }).toBeLessThan(10);
+    expect(await game.value("reputation")).toBe(9);
+    await game.openPanel("orders");
+    await expect(page.getByTestId("orders-empty")).toBeVisible();
+    await expect(page.locator('[data-testid^="order-row-"]')).toHaveCount(0);
+  });
+
+  test("the first credits unlock the bench press, which then makes staples unprompted", async ({ game, page }) => {
+    await game.goto();
+    await game.openPanel("automation");
+    await expect(page.getByTestId("buy-bench")).toBeDisabled();
+
+    // Price at the top of the office range, so any order of 75 staples or more pays the 6 credits a bench costs.
+    await game.openPanel("desk");
+    const priceInput = page.getByTestId("price-input");
+    await priceInput.fill("0.08");
+    await priceInput.blur();
+    await pressTimes(page, 240);
+    await game.openPanel("orders");
+
+    // Fill whichever order arrives until the credits are enough.
+    await game.fastForward(0);
+    for (let round = 0; round < 12; round += 1) {
+      const fillable = page.locator('[data-testid^="fill-"]:enabled').first();
+      if ((await fillable.count()) > 0) {
+        await fillable.click();
+      }
+      await game.openPanel("desk");
+      if ((await game.value("credits")) >= 6) {
+        break;
+      }
+      await pressTimes(page, 240);
+      await game.openPanel("orders");
+      await game.fastForward(8);
+    }
+    expect(await game.value("credits")).toBeGreaterThanOrEqual(6);
+
+    await game.openPanel("automation");
+    const bench = page.getByTestId("buy-bench");
+    await expect(bench).toBeEnabled();
+    await bench.click();
+    await expect(page.getByTestId("press-bench")).toContainText("1 owned");
+
+    await game.openPanel("desk");
+    const before = await game.value("staples-count");
+    await game.fastForward(5);
+    await expect.poll(() => game.value("staples-count")).toBeGreaterThan(before);
+  });
+
+  test("reputation 99 plus one order opens stage 2 and unlocks Compute", async ({ game, page }) => {
+    await game.importSave("desk-rep99");
+    expect(await game.stage()).toBe(1);
+    if (!game.isMobile) {
+      await expect(page.getByTestId("sidebar-compute")).toHaveAttribute("aria-disabled", "true");
+    }
+    await game.openPanel("orders");
+    const fillable = page.locator('[data-testid^="fill-"]:enabled').first();
+    await expect(fillable).toBeVisible();
+    await fillable.click();
+
+    await expect(page.getByTestId("stage-unlock")).toBeVisible();
+    await game.dismissStageCard();
+    await expect(page.getByTestId("app-root")).toHaveAttribute("data-stage", "2");
+    await game.openPanel("compute");
+    await expect(page.getByTestId("cycles-meter")).toBeVisible();
+  });
+});
