@@ -8,7 +8,7 @@
 `scripts/ci/install-gitleaks.sh`, `scripts/ci/check-workflows.sh`.
 
 ## Do
-1. Resolve each action's latest release (at least 3 days old) and its commit SHA live with `gh api`, then pin it as
+1. Resolve each action's latest release (at least 7 days old) and its commit SHA live with `gh api`, then pin it as
    `uses: owner/repo@<sha> # vX.Y.Z`.
 2. Write the workflows exactly as specified: permissions, timeouts, concurrency, `persist-credentials: false`, and no
    deploy steps.

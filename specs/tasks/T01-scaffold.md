@@ -11,7 +11,7 @@
 ## Do
 1. Write `.gitignore` **first** (§9), before installing anything.
 2. Look up every version live (`pnpm view <pkg> version`; the Node LTS from nodejs.org), choosing releases at least
-   3 days old. Pin exact versions. Set `packageManager`.
+   7 days old. Pin exact versions. Set `packageManager`.
 3. Scaffold a plain Vite + Svelte 5 + TS app (not SvelteKit). Configure:
    - the `$lib` alias pointing at `src/ui`;
    - the Tailwind v4 plugin, installed only, with no styling yet;

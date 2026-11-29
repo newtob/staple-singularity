@@ -8,7 +8,7 @@ dependency-review, secret scanning and push protection are all free.
 
 - Start each workflow with a top-level `permissions: {}`, and give each job only the permissions it needs (usually
   `contents: read`).
-- **Pin every `uses:`** to a full 40-character commit SHA, with a `# vX.Y.Z` comment, choosing a release at least 3 days
+- **Pin every `uses:`** to a full 40-character commit SHA, with a `# vX.Y.Z` comment, choosing a release at least 7 days
   old.
   - Resolve SHAs live with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, and dereference annotated tags.
 - Give every job `timeout-minutes` (10 by default; 20 for e2e).
@@ -111,13 +111,13 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
-    cooldown: { default-days: 3 }
+    cooldown: { default-days: 7 }
     groups:
       minor-and-patch: { update-types: [minor, patch] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
-    cooldown: { default-days: 3 }
+    cooldown: { default-days: 7 }
     groups:
       actions: { patterns: ["*"] }
 ```

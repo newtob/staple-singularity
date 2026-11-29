@@ -1,0 +1,43 @@
+name: E2E (deployed)
+
+# Disabled until the maintainer opts in. To enable:
+#   1. Create the GitHub Environment `vercel-e2e`, restricted to `main` plus PR deployments.
+#   2. Add the environment secret VERCEL_AUTOMATION_BYPASS_SECRET.
+#   3. Remove the `if: false &&` guard below.
+on:
+  deployment_status:
+
+permissions: {}
+
+jobs:
+  e2e-deployed:
+    if: >-
+      false &&
+      github.event.deployment_status.state == 'success' &&
+      (github.event.deployment_status.environment == 'Preview' ||
+       github.event.deployment_status.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: vercel-e2e
+    permissions:
+      contents: read
+    env:
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Run deployed e2e
+        env:
+          DEPLOY_URL: ${{ github.event.deployment_status.environment_url }}
+        run: just e2e-deployed "$DEPLOY_URL"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,503 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-svelte/tailwind.css";
+
+@custom-variant dark (&:is([data-stage="2"] *, [data-stage="3"] *));
+
+/* Maps every shadcn token to the stage-aware custom properties below. */
+@theme inline {
+  --font-sans: var(--font-sans-stack);
+  --font-heading: var(--font-sans-stack);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-accent: var(--accent);
+  --color-sidebar-accent-foreground: var(--accent-foreground);
+  --color-sidebar-ring: var(--ring);
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  --radius-4xl: 12px;
+}
+
+/* ---------- design tokens (design/tokens.css) ---------- */
+:root {
+  --font-sans-stack: "Jost", "Futura", "Century Gothic", sans-serif;
+  --radius: 2px;
+  --bw: 1px;
+  --tt: uppercase; /* heading text-transform */
+  --ls: 0.16em; /* heading letter-spacing */
+  --success: #34a853;
+  --info: #2a7fd4;
+  --warning: #f2c200;
+  --glitch-red: #d4141c; /* glitch colour split uses the film-console primaries, not neon */
+  --glitch-blue: #2a7fd4;
+}
+
+/* Stage 1 is also the fallback before data-stage is set. */
+:root,
+[data-stage="1"] {
+  --background: #f4f3ef;
+  --foreground: #0b0b0b;
+  --card: #fff;
+  --card-foreground: #0b0b0b;
+  --secondary: #ebeae4;
+  --secondary-foreground: #0b0b0b;
+  --muted: #eeede8;
+  --muted-foreground: #6b6a65;
+  --accent: #fbe9e8;
+  --accent-foreground: #b50f17;
+  --border: #d8d6cf;
+  --input: #c9c7bf;
+  --ring: #d4141c;
+  --primary: #d4141c;
+  --primary-foreground: #fff;
+  --destructive: #d4141c;
+  --card-shadow: none;
+  --sidebar: #fff;
+  --toast-shadow: 0 8px 24px -12px #0006;
+}
+[data-stage="2"] {
+  --background: #0a0a0a;
+  --foreground: #f2f0ea;
+  --card: #141414;
+  --card-foreground: #f2f0ea;
+  --secondary: #1e1e1e;
+  --secondary-foreground: #f2f0ea;
+  --muted: #181818;
+  --muted-foreground: #8c8a82;
+  --accent: #2a0707;
+  --accent-foreground: #ff4a3d;
+  --border: #2b2b2b;
+  --input: #3a3a3a;
+  --ring: #f2c200;
+  --primary: #d4141c;
+  --primary-foreground: #fff;
+  --destructive: #ff4a3d;
+  --card-shadow: none;
+  --sidebar: #0f0f0f;
+  --toast-shadow: 0 8px 24px -12px #000;
+}
+[data-stage="3"] {
+  --background: #000;
+  --foreground: #f2f0ea;
+  --card: #0c0c0fd9;
+  --card-foreground: #f2f0ea;
+  --secondary: #16161a;
+  --secondary-foreground: #f2f0ea;
+  --muted: #101014;
+  --muted-foreground: #7c7a80;
+  --accent: #0e1a2c;
+  --accent-foreground: #5aa8ff;
+  --border: #26262d;
+  --input: #3a3a44;
+  --ring: #f2c200;
+  --primary: #f2f0ea;
+  --primary-foreground: #000;
+  --destructive: #ff4a3d;
+  --card-shadow: none;
+  --sidebar: #050507;
+  --toast-shadow: 0 8px 24px -12px #000;
+}
+[data-stage="4"] {
+  --background: #f7f5f0;
+  --foreground: #111;
+  --card: #fffffff0;
+  --card-foreground: #111;
+  --secondary: #efede6;
+  --secondary-foreground: #111;
+  --muted: #f2f0ea;
+  --muted-foreground: #77746b;
+  --accent: #fbe9e8;
+  --accent-foreground: #b50f17;
+  --border: #cfcbc0;
+  --input: #bdb9ae;
+  --ring: #d4141c;
+  --primary: #111;
+  --primary-foreground: #fff;
+  --destructive: #d4141c;
+  --card-shadow: 0 10px 40px -16px #0008;
+  --sidebar: #fffffff0;
+  --toast-shadow: 0 10px 30px -10px #0009;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+  }
+  html[data-stage="2"],
+  html[data-stage="3"] {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+    transition:
+      background-color 0.6s,
+      color 0.6s;
+  }
+  h1,
+  h2,
+  h3,
+  .heading {
+    font-family: var(--font-sans-stack);
+    text-transform: var(--tt);
+    letter-spacing: var(--ls);
+  }
+}
+
+/* ---------- shell layout ---------- */
+.game {
+  position: relative;
+  overflow: hidden;
+  height: 100dvh;
+  width: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans-stack);
+  transition:
+    background-color 0.6s,
+    color 0.6s;
+}
+.gc {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+@media (min-width: 768px) {
+  .gc {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .gc > .gtop {
+    grid-column: 1 / -1;
+  }
+}
+.gmain {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.card-t {
+  margin: 0;
+  font: 500 0.8125rem var(--font-sans-stack);
+  letter-spacing: var(--ls);
+  text-transform: var(--tt);
+}
+.brand .bn {
+  display: block;
+  font: 500 0.9rem var(--font-sans-stack);
+  letter-spacing: var(--ls);
+  text-transform: var(--tt);
+}
+.panel-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: var(--bw) solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--card-shadow);
+}
+
+/* ---------- the eye ---------- */
+.hal {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  background: radial-gradient(circle, #666 0 28%, #2a2a2a 60%, #111 62%);
+}
+[data-stage="2"] .hal {
+  background: radial-gradient(circle, #fff3c4 0 8%, #ffb347 14%, #e0120f 34%, #6a0000 62%, #000 64%);
+  box-shadow: 0 0 14px #e0120f88;
+  animation: pulse 3.2s ease-in-out infinite;
+}
+[data-stage="3"] .hal {
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(circle, #fff3c4 0 10%, #ffb347 16%, #e0120f 38%, #6a0000 62%, #000 64%);
+  box-shadow: 0 0 26px #e0120faa;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+[data-stage="4"] .hal {
+  background: radial-gradient(circle, #fff 0 40%, #e8e4da 42%, #a9a499 64%);
+  box-shadow: 0 0 12px #fff;
+}
+
+/* ---------- mission clock ---------- */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: 500 0.7rem var(--font-sans-stack);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.8rem;
+  border: var(--bw) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  overflow: hidden;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- stage backdrops ---------- */
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fx i {
+  position: absolute;
+  display: block;
+}
+[data-stage="1"] .fx {
+  background: linear-gradient(
+    90deg,
+    transparent calc(50% - 0.5px),
+    #0000001a calc(50% - 0.5px),
+    #0000001a calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+[data-stage="2"] .fx i:nth-child(1) {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: #d4141c;
+}
+[data-stage="3"] .fx i:nth-child(1) {
+  left: -20%;
+  right: -20%;
+  bottom: -34%;
+  height: 64%;
+  background:
+    linear-gradient(#f2f0ea26 1px, transparent 1px) 0 0 / 100% 42px,
+    linear-gradient(90deg, #f2f0ea26 1px, transparent 1px) 0 0 / 64px 100%;
+  transform: perspective(500px) rotateX(62deg);
+  transform-origin: 50% 0;
+}
+[data-stage="3"] .fx i:nth-child(2) {
+  left: calc(50% - 22px);
+  bottom: 30%;
+  width: 44px;
+  height: 120px;
+  background: #000;
+  border: 1px solid #ffffff55;
+  box-shadow: 0 0 40px #ffffff22;
+}
+[data-stage="4"] .fx i:nth-child(1) {
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #ff2b2b 0 24px,
+    #ffb400 24px 48px,
+    #2a7fd4 48px 72px,
+    #d4141c 72px 96px,
+    #00d1c1 96px 120px
+  );
+  background-size: 240px 100%;
+  animation: slit 5s linear infinite;
+}
+[data-stage="4"] .fx i:nth-child(2) {
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 25%, #0000005c);
+}
+
+/* ---------- toast left rule (svelte-sonner) ---------- */
+[data-sonner-toast] {
+  border-left: 4px solid var(--primary) !important;
+  box-shadow: var(--toast-shadow) !important;
+}
+
+/* Keep toasts above the mobile bottom nav (hidden from the md breakpoint up). */
+@media (max-width: 767px) {
+  [data-sonner-toaster] {
+    --offset-bottom: 4.75rem !important;
+    --mobile-offset-bottom: 4.75rem !important;
+  }
+}
+
+/* ---------- glitch ----------
+   Whole-screen (stages 2-3): cloned slices of .gc jump sideways, colour split, tear line, eye flicker.
+   Heading ripple (stage 4): .hg on each heading in turn, text scrambled by glitch.ts.
+   The glitch only writes inline style attributes, never <style> elements (CSP). */
+.glitch-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+.glitch-slice {
+  position: absolute !important;
+  inset: 0;
+  height: 100% !important;
+  background: var(--background);
+  animation: g-slice var(--gd, 560ms) steps(1, end) forwards !important;
+  text-shadow:
+    -2px 0 var(--glitch-red),
+    2px 0 var(--glitch-blue);
+}
+.glitch-tear {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5px;
+  top: var(--ty0, 20%);
+  background: linear-gradient(90deg, var(--glitch-red), var(--warning) 50%, var(--glitch-blue));
+  opacity: 0.9;
+  animation: g-tear var(--gd, 560ms) steps(7, end) forwards;
+}
+.game.glitching:not(.glitching-soft) .gc {
+  animation: g-jit 560ms steps(1) both;
+  text-shadow:
+    -2px 0 var(--glitch-red),
+    2px 0 var(--glitch-blue);
+}
+.game.glitching:not(.glitching-soft) .hal {
+  animation: g-eye 560ms steps(1) both;
+}
+.hg {
+  display: inline-block;
+  white-space: nowrap;
+  animation: g-head 460ms steps(1) forwards;
+  text-shadow:
+    -2px 0 var(--glitch-red),
+    2px 0 var(--glitch-blue);
+}
+@keyframes g-slice {
+  0% {
+    transform: translateX(var(--dx1));
+  }
+  25% {
+    transform: translateX(var(--dx2));
+  }
+  50% {
+    transform: translateX(var(--dx3));
+  }
+  75% {
+    transform: translateX(var(--dx1));
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+@keyframes g-tear {
+  to {
+    top: var(--ty1, 80%);
+  }
+}
+@keyframes g-jit {
+  0% {
+    transform: translate(2px, 0);
+  }
+  30% {
+    transform: translate(-3px, 0) skewX(-1deg);
+  }
+  60% {
+    transform: translate(1px, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes g-eye {
+  0% {
+    filter: brightness(3) saturate(0);
+  }
+  50% {
+    filter: hue-rotate(180deg);
+  }
+  100% {
+    filter: none;
+  }
+}
+@keyframes g-head {
+  0% {
+    transform: translateX(-4px);
+    clip-path: inset(0 0 55% 0);
+  }
+  20% {
+    transform: translateX(5px);
+    clip-path: inset(45% 0 0 0);
+  }
+  40% {
+    transform: translateX(-2px);
+    clip-path: none;
+  }
+  60% {
+    transform: translateX(3px);
+    clip-path: inset(0 0 30% 0);
+  }
+  80% {
+    transform: translateX(-1px);
+    clip-path: none;
+  }
+  100% {
+    transform: none;
+    clip-path: none;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.06);
+  }
+}
+@keyframes slit {
+  to {
+    background-position: 240px 0;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

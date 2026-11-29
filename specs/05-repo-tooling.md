@@ -15,7 +15,7 @@ Where the vault is wrong or vague, this spec decides, and the decision is marked
 
 - **Look every version up live; never take one from memory.** Use the `update-version` skill or `pnpm view <pkg> version`,
   and `gh api repos/<o>/<r>/releases/latest` for binaries and actions.
-- **Pick releases at least 3 days old.** This is the release-age cooldown.
+- **Pick releases at least 7 days old.** This is the release-age cooldown (raised from AgentSoul's 3 days to satisfy Semgrep's supply-chain rules) [decision].
 - **Pin exactly** in `package.json`: no `^` or `~`. Commit `pnpm-lock.yaml`, and CI installs with
   `pnpm install --frozen-lockfile`.
 - **Node:** the current Active LTS. Pin it in `.nvmrc`, set `engines.node` to `>=<major>`, and set the same version in
@@ -25,9 +25,11 @@ Where the vault is wrong or vague, this spec decides, and the decision is marked
   ```
   strict-peer-dependencies=true
   engine-strict=true
-  minimum-release-age=4320   # minutes = 3 days (pnpm setting minimumReleaseAge)
+  min-release-age=7          # days (npm); pnpm uses minimumReleaseAge: 10080 in pnpm-workspace.yaml
   ```
-  T01 checks the exact pnpm key name in the pnpm docs (Context7) before writing it.
+  pnpm 12 reads these settings from `pnpm-workspace.yaml` (`strictPeerDependencies`, `engineStrict`,
+  `minimumReleaseAge: 10080`). `.npmrc` keeps them for npm-era tooling only. Any `minimumReleaseAgeExclude` entry is
+  exact-version, dated, and removed by its expiry date.
 
 ## 2. Dependencies
 
