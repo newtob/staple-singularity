@@ -1,5 +1,18 @@
 // owned by T07
+import type { Command, CommandError } from "../commands";
+import { purchase } from "../content/interpret";
+import { err, ok, type Result } from "../result";
 import type { EngineCtx, GameState } from "../state";
+import { findUpgrade } from "./catalogue";
 
-/** Stub: T07 replaces this no-op with the real system. */
+type Cmd<K extends Command["kind"]> = Extract<Command, { kind: K }>;
+
+/** Research is bought by command; nothing runs per tick. */
 export function researchSystem(_state: GameState, _dt: number, _ctx: EngineCtx): void {}
+
+export function handleBuyUpgrade(state: GameState, cmd: Cmd<"buyUpgrade">, ctx: EngineCtx): Result<void, CommandError> {
+  const upgrade = findUpgrade(cmd.id);
+  if (upgrade === undefined || upgrade.id.startsWith("m-")) return err({ reason: "invalid" });
+  const result = purchase(state, upgrade, ctx);
+  return result.ok ? ok(undefined) : err({ reason: result.error.reason });
+}

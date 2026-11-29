@@ -1,6 +1,14 @@
 import type { BeltStructureId, FoldPerkId, UpgradeId } from "./content/types";
 import { err, type Result } from "./result";
 import type { EndingChoice, EngineCtx, EngineEvent, GameState } from "./state";
+import { handleBuyMandate } from "./systems/board";
+import { handleBuyCampaign } from "./systems/campaigns";
+import { handleCommitForecast } from "./systems/forecast";
+import { handleBuyStrip, handleSetAutoBuy } from "./systems/market";
+import { handleFillOrder, handleSetPrice } from "./systems/orders";
+import { handleBuyPress, handlePress } from "./systems/production";
+import { handleBuyUpgrade } from "./systems/research";
+import { handleAcquireSupplier } from "./systems/supply";
 
 export type { EngineCtx, EngineEvent };
 
@@ -34,22 +42,30 @@ function locked(): Result<void, CommandError> {
  * Every handler is a stub until T07 (stages 1-2) and T09 (stages 3-4, ending, prestige) fill it in.
  */
 export function dispatch(state: GameState, cmd: Command, ctx: EngineCtx): Result<void, CommandError> {
-  void state;
-  void ctx;
   switch (cmd.kind) {
     // T07
     case "press":
+      return handlePress(state);
     case "setPrice":
+      return handleSetPrice(state, cmd);
     case "buyStrip":
+      return handleBuyStrip(state, cmd);
     case "setAutoBuy":
+      return handleSetAutoBuy(state, cmd);
     case "fillOrder":
+      return handleFillOrder(state, cmd);
     case "buyCampaign":
+      return handleBuyCampaign(state);
     case "buyPress":
+      return handleBuyPress(state, cmd);
     case "commitForecast":
+      return handleCommitForecast(state, cmd);
     case "buyUpgrade":
+      return handleBuyUpgrade(state, cmd, ctx);
     case "buyMandate":
+      return handleBuyMandate(state, cmd, ctx);
     case "acquireSupplier":
-      return locked();
+      return handleAcquireSupplier(state, cmd, ctx);
     // T09
     case "build":
     case "bindRegion":

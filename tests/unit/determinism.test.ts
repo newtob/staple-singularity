@@ -267,7 +267,9 @@ describe("dispatch stubs", () => {
   it("returns locked and leaves state unchanged for every command", () => {
     const { state, ctx } = makeEngine();
     const before = cloneState(state);
-    for (const cmd of scriptedCommands(8, 400)) {
+    // T07 implemented the stage 1-2 commands; only the T09 stubs remain.
+    const stubKinds = new Set(["build", "bindRegion", "chooseEnding", "buyFoldPerk", "beginAgain"]);
+    for (const cmd of scriptedCommands(8, 400).filter((c) => stubKinds.has(c.kind))) {
       expect(dispatch(state, cmd, ctx)).toEqual({ ok: false, error: { reason: "locked" } });
     }
     expect(state).toEqual(before);
