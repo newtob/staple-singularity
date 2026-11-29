@@ -3,6 +3,7 @@ import {
   BELT_STRUCTURE_IDS,
   FeatureIdSchema,
   FOLD_PERK_IDS,
+  MessageIdSchema,
   MilestoneIdSchema,
   PHASES,
   PhaseSchema,
@@ -75,7 +76,7 @@ export const GameStateSchema = z.object({
     edges: z.array(z.object({ a: num, b: num, length: num })),
     bound: z.array(num),
   }),
-  log: z.array(z.object({ t: num, message: z.string(), params: z.union([params, z.undefined()]).optional() })),
+  log: z.array(z.object({ t: num, message: MessageIdSchema, params: z.union([params, z.undefined()]).optional() })),
   ending: z.object({ choice: z.enum(["loop", "letGo"]).optional() }),
   play: z.object({ activeSeconds: num, glitchElapsedMs: num }),
 });

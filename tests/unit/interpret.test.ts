@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { STAT_DEFAULTS } from "../../src/engine/constants";
 import { apply, evaluate, purchase, upgradeCost } from "../../src/engine/content/interpret";
+import { MESSAGE_IDS } from "../../src/engine/content/messages";
 import {
   type Condition,
   ConditionSchema,
   type Effect,
   EffectSchema,
+  type MessageId,
   RESOURCE_IDS,
   type Upgrade,
   UpgradeSchema,
@@ -14,7 +16,7 @@ import { createRng } from "../../src/engine/rng";
 import { makeEngine } from "./helpers";
 
 const makeUpgrade = (over: Partial<Upgrade> = {}): Upgrade => ({
-  id: "u-test",
+  id: "u-steady-hands",
   category: "production",
   title: "Test Upgrade",
   description: "A test.",
@@ -31,7 +33,7 @@ describe("evaluate", () => {
     state.res.credits = 5;
     state.desk.bench = 2;
     state.belt.counts.rig = 3;
-    state.owned["u-x"] = 1;
+    state.owned["u-bench-tuning"] = 1;
     state.milestones["ms-thousand"] = 10;
     const cases: readonly (readonly [Condition, boolean])[] = [
       [{ kind: "phaseAtLeast", phase: "desk" }, true],
@@ -42,8 +44,8 @@ describe("evaluate", () => {
       [{ kind: "countAtLeast", structure: "line", value: 1 }, false],
       [{ kind: "countAtLeast", structure: "rig", value: 3 }, true],
       [{ kind: "countAtLeast", structure: "rig", value: 4 }, false],
-      [{ kind: "owned", id: "u-x" }, true],
-      [{ kind: "owned", id: "u-y" }, false],
+      [{ kind: "owned", id: "u-bench-tuning" }, true],
+      [{ kind: "owned", id: "u-bench-alignment" }, false],
       [{ kind: "milestone", id: "ms-thousand" }, true],
       [{ kind: "milestone", id: "ms-trillion" }, false],
     ];
@@ -75,7 +77,7 @@ describe("evaluate", () => {
           {
             kind: "all",
             of: [
-              { kind: "owned", id: "nope" },
+              { kind: "owned", id: "u-extra-bay" },
               { kind: "milestone", id: "ms-binding" },
             ],
           },
@@ -99,18 +101,19 @@ describe("apply", () => {
     const { state, ctx, events } = makeEngine();
     apply({ kind: "unlock", feature: "line-press" }, state, ctx);
     apply({ kind: "grant", resource: "credits", amount: 7 }, state, ctx);
-    apply({ kind: "log", message: "msg-test" }, state, ctx);
+    apply({ kind: "log", message: "msg-ms-thousand" }, state, ctx);
     expect(state.features["line-press"]).toBe(true);
     expect(state.res.credits).toBe(7);
-    expect(state.log.at(-1)?.message).toBe("msg-test");
-    expect(events).toEqual([{ kind: "log", message: "msg-test" }]);
+    expect(state.log.at(-1)?.message).toBe("msg-ms-thousand");
+    expect(events).toEqual([{ kind: "log", message: "msg-ms-thousand" }]);
   });
 
   it("keeps the log to its ring-buffer size and passes params through", () => {
     const { state, ctx, events } = makeEngine();
-    for (let i = 0; i < 230; i++) apply({ kind: "log", message: `m${i}` }, state, ctx);
+    const pick = (i: number): MessageId => MESSAGE_IDS[i % MESSAGE_IDS.length] ?? "msg-attrition";
+    for (let i = 0; i < 230; i++) apply({ kind: "log", message: pick(i) }, state, ctx);
     expect(state.log).toHaveLength(200);
-    expect(state.log[0]?.message).toBe("m30");
+    expect(state.log[0]?.message).toBe(pick(30));
     expect(events).toHaveLength(230);
   });
 });
@@ -123,7 +126,7 @@ describe("purchase", () => {
     expect(result.ok).toBe(true);
     expect(state.res.credits).toBe(15);
     expect(state.stats.benchRateMult).toBe(2);
-    expect(state.owned["u-test"]).toBe(1);
+    expect(state.owned["u-steady-hands"]).toBe(1);
   });
 
   it("rejects an owned one-shot", () => {
@@ -141,7 +144,7 @@ describe("purchase", () => {
     const before = structuredClone(state);
     const hidden = makeUpgrade({ visibleWhen: { kind: "phaseAtLeast", phase: "station" } });
     expect(purchase(state, hidden, ctx)).toEqual({ ok: false, error: { reason: "locked" } });
-    const gated = makeUpgrade({ requires: ["u-other"] });
+    const gated = makeUpgrade({ requires: ["u-grace-terms"] });
     expect(purchase(state, gated, ctx)).toEqual({ ok: false, error: { reason: "locked" } });
     expect(state).toEqual(before);
   });
@@ -167,12 +170,12 @@ describe("purchase", () => {
   it("supports repeatables with growing cost rounded up, up to max", () => {
     const { state, ctx } = makeEngine();
     state.res.confidence = 1000;
-    const rep = makeUpgrade({ id: "m-rep", cost: { confidence: 3 }, repeatable: { max: 3, costGrowth: 1.15 } });
+    const rep = makeUpgrade({ id: "m-core", cost: { confidence: 3 }, repeatable: { max: 3, costGrowth: 1.15 } });
     expect(upgradeCost(rep, 0)).toEqual({ confidence: 3 });
     expect(upgradeCost(rep, 1)).toEqual({ confidence: 4 });
     expect(upgradeCost(rep, 5)).toEqual({ confidence: Math.ceil(3 * 1.15 ** 5) });
     for (let i = 0; i < 3; i++) expect(purchase(state, rep, ctx).ok).toBe(true);
-    expect(state.owned["m-rep"]).toBe(3);
+    expect(state.owned["m-core"]).toBe(3);
     expect(purchase(state, rep, ctx)).toEqual({ ok: false, error: { reason: "owned" } });
     expect(state.stats.benchRateMult).toBe(8);
   });
@@ -199,7 +202,7 @@ describe("content schemas", () => {
   });
 
   it("validates nested conditions and effects", () => {
-    const cond: Condition = { kind: "all", of: [{ kind: "any", of: [{ kind: "owned", id: "u-a" }] }] };
+    const cond: Condition = { kind: "all", of: [{ kind: "any", of: [{ kind: "owned", id: "u-outreach-cadence" }] }] };
     expect(ConditionSchema.safeParse(cond).success).toBe(true);
     expect(ConditionSchema.safeParse({ kind: "resourceAtLeast", resource: "gold", value: 1 }).success).toBe(false);
     const effect: Effect = { kind: "grant", resource: "credits", amount: 1 };
