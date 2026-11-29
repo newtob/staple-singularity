@@ -14,8 +14,10 @@ contains no code, text or assets from that work.
 
 ## Icons
 
-- **Remix Icon**, licensed under Apache-2.0, used through [`remixicon-svelte`](https://github.com/ieedan/remixicon-svelte)
-  (the Svelte wrapper package is MIT).
+- **Remix Icon**, by Remix Design, licensed under Apache-2.0 (the upstream `remixicon` npm package declares Apache-2.0).
+  The icons are used through [`remixicon-svelte`](https://github.com/ieedan/remixicon-svelte), a separate Svelte wrapper
+  whose own code is MIT. The wrapper ships no Remix Icon licence text, so the Apache-2.0 attribution comes from the
+  upstream package metadata, not from `node_modules`.
 
 ## Libraries
 
@@ -28,5 +30,5 @@ Runtime and build dependencies are listed in `package.json`. Notable ones:
 - [Vite](https://vite.dev/), MIT
 - [Zod](https://zod.dev/), MIT
 
-Licences for `@fontsource/jost`, `remixicon-svelte`, shadcn-svelte, bits-ui and Tailwind CSS were read from each
+Licences for `@fontsource/jost`, `remixicon-svelte` (wrapper only), shadcn-svelte, bits-ui and Tailwind CSS were read from each
 package's `package.json` in `node_modules`.
