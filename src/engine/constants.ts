@@ -45,36 +45,36 @@ export type CustomerType = {
 export const CUSTOMER_TYPES: readonly CustomerType[] = [
   {
     id: "office",
-    qtyMin: 20,
-    qtyMax: 80,
+    qtyMin: 60,
+    qtyMax: 240,
     ceilMin: 0.08,
     ceilMax: 0.12,
     deadline: 60,
-    repValue: 1,
+    repValue: 2,
     weight: 6,
     unlockReputation: 0,
   },
   {
     id: "school",
-    qtyMin: 100,
-    qtyMax: 300,
+    qtyMin: 300,
+    qtyMax: 900,
     ceilMin: 0.04,
     ceilMax: 0.07,
     deadline: 120,
-    repValue: 2,
+    repValue: 4,
     weight: 3,
     unlockReputation: 0,
   },
   {
     id: "bindery",
-    qtyMin: 500,
-    qtyMax: 2000,
+    qtyMin: 1500,
+    qtyMax: 6000,
     ceilMin: 0.1,
     ceilMax: 0.16,
-    deadline: 240,
-    repValue: 5,
+    deadline: 300,
+    repValue: 8,
     weight: 1,
-    unlockReputation: 25,
+    unlockReputation: 100,
   },
 ];
 
@@ -101,9 +101,9 @@ export const FORECAST_REGIME_SHIFT = 1.5;
 
 export const QUARTER = 180;
 export const QUARTER_FIRST_TARGET = 500;
-export const QUARTER_TARGET_GROWTH = 1.6;
-export const QUARTER_HIT_BASE = 5;
-export const QUARTER_HIT_MAX = 15;
+export const QUARTER_TARGET_GROWTH = 1.0;
+export const QUARTER_HIT_BASE = 8;
+export const QUARTER_HIT_MAX = 20;
 export const QUARTER_MISS_PENALTY = 3;
 export const CONFIDENCE_MAX = 100;
 
@@ -127,19 +127,19 @@ export type StructureSpec = {
   readonly power: number;
 };
 export const BELT_STRUCTURES: Readonly<Record<BeltStructureId, StructureSpec>> = {
-  survey: { baseCost: 1e6, growth: 1.12, power: 0 },
-  rig: { baseCost: 5e5, growth: 1.06, power: 1 },
-  driver: { baseCost: 2e6, growth: 1.08, power: 0.5 },
-  foundry: { baseCost: 1e7, growth: 1.1, power: 2 },
-  collector: { baseCost: 3e5, growth: 1.05, power: -1 },
-  cell: { baseCost: 2e5, growth: 1.05, power: 0 },
+  survey: { baseCost: 4e3, growth: 1.12, power: 0 },
+  rig: { baseCost: 1e3, growth: 1.06, power: 1 },
+  driver: { baseCost: 4e3, growth: 1.08, power: 0.5 },
+  foundry: { baseCost: 2e5, growth: 1.1, power: 2 },
+  collector: { baseCost: 6e2, growth: 1.05, power: -1 },
+  cell: { baseCost: 4e2, growth: 1.05, power: 0 },
 };
 
 export const SURVEY_TIME = 60;
 export const RIG_RATE = 50;
 export const DRIVER_THROUGHPUT = 200;
-export const FOUNDRY_RATE = 1e4;
-export const STAPLES_PER_TONNE = 5000;
+export const FOUNDRY_RATE = 8e6;
+export const STAPLES_PER_TONNE = 300000;
 export const SECTOR_COUNT = 24;
 export const SECTOR_RESERVE_MIN = 1e7;
 export const SECTOR_RESERVE_MAX = 1e10;
@@ -152,7 +152,7 @@ export const ATTRITION_PERIOD = 60;
 export const SHIELDING_MAX = 0.9;
 export const PRESSES_PER_RIG = 50;
 export const BELT_START_ASSETS = { survey: 1, driver: 1, foundry: 1, collector: 2 } as const;
-export const BELT_GATE_STAPLES = 1e15;
+export const BELT_GATE_STAPLES = 1e12;
 
 // ---- Stage 4: beyond ----
 export const REGION_COUNT = 40;
@@ -160,8 +160,8 @@ export const REGION_MIN_EDGES = 2;
 export const REGION_MAX_EDGES = 5;
 export const BIND_COH = 20;
 export const BIND_COH_GROWTH = 0.15;
-export const BIND_STAPLES = 1e15;
-export const BIND_STAPLES_GROWTH = 1.35;
+export const BIND_STAPLES = 2.6e9;
+export const BIND_STAPLES_GROWTH = 1.12;
 export const COH_REGEN = 1;
 export const COH_REGEN_PER_BOUND = 0.5;
 export const COH_CAP_BASE = 50;
@@ -178,17 +178,17 @@ export const FOLD_LOG_DIVISOR = 5;
 
 export type FoldPerkSpec = {
   readonly max: number;
-  /** Cost of level n+1 is `baseCost × (n + 1)` folds. Placeholder pricing; T11 may retune. */
+  /** Cost of level n+1 is `baseCost × (n + 1)` folds. Tuned in T11: a first run (about 7 Folds) buys two or three levels. */
   readonly baseCost: number;
 };
 export const FOLD_PERKS: Readonly<Record<FoldPerkId, FoldPerkSpec>> = {
-  "f-hands": { max: 5, baseCost: 1 },
-  "f-ledger": { max: 5, baseCost: 1 },
-  "f-cores": { max: 3, baseCost: 2 },
-  "f-patience": { max: 3, baseCost: 2 },
-  "f-foresight": { max: 4, baseCost: 2 },
-  "f-hull": { max: 3, baseCost: 2 },
-  "f-calm": { max: 3, baseCost: 2 },
+  "f-hands": { max: 5, baseCost: 2 },
+  "f-ledger": { max: 5, baseCost: 2 },
+  "f-cores": { max: 3, baseCost: 3 },
+  "f-patience": { max: 3, baseCost: 3 },
+  "f-foresight": { max: 4, baseCost: 3 },
+  "f-hull": { max: 3, baseCost: 3 },
+  "f-calm": { max: 3, baseCost: 3 },
 };
 export const FOLD_LEDGER_CREDITS = 100;
 export const FOLD_PATIENCE_MULT = 1.2;
@@ -209,7 +209,7 @@ export const STAT_DEFAULTS: Readonly<Record<StatKey, number>> = {
   cycleRateMult: 1,
   cacheMult: 1,
   forecastQuality: 1,
-  autoForecastCommit: FORECAST_MIN_COMMIT,
+  autoForecastCommit: 1000,
   quarterTargetMult: 1,
   supplyMult: 1,
   surveyMult: 1,
