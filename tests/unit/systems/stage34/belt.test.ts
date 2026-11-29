@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dispatch } from "../../../../src/engine/commands";
-import { BELT_STRUCTURES, TICK } from "../../../../src/engine/constants";
+import { BELT_STRUCTURES, FOUNDRY_RATE, STAPLES_PER_TONNE, TICK } from "../../../../src/engine/constants";
 import { enterPhase } from "../../../../src/engine/phase";
 import type { EngineCtx, GameState } from "../../../../src/engine/state";
 import { attritionChance, attritionSystem } from "../../../../src/engine/systems/attrition";
@@ -34,8 +34,8 @@ function surveyAll(state: GameState): void {
 
 describe("structure cost", () => {
   it("is base × growth^n and sums over a quantity", () => {
-    expect(structureCost("rig", 0, 1)).toBeCloseTo(5e5);
-    expect(structureCost("rig", 3, 1)).toBeCloseTo(5e5 * 1.06 ** 3);
+    expect(structureCost("rig", 0, 1)).toBeCloseTo(BELT_STRUCTURES.rig.baseCost);
+    expect(structureCost("rig", 3, 1)).toBeCloseTo(BELT_STRUCTURES.rig.baseCost * BELT_STRUCTURES.rig.growth ** 3);
     const sum = [0, 1, 2, 3].reduce((acc, i) => acc + BELT_STRUCTURES.foundry.baseCost * 1.1 ** (2 + i), 0);
     expect(structureCost("foundry", 2, 4)).toBeCloseTo(sum, 0);
   });
@@ -163,33 +163,34 @@ describe("survey", () => {
 });
 
 describe("foundry", () => {
-  it("makes 5,000 staples per tonne up to its rate", () => {
+  it("makes STAPLES_PER_TONNE staples per tonne up to its rate", () => {
     const { state, ctx } = beltEngine();
     setCounts(state, { foundry: 1, collector: 10 });
-    state.res.ore = 100;
+    const tonnesPerSecond = FOUNDRY_RATE / STAPLES_PER_TONNE;
+    state.res.ore = 100 * tonnesPerSecond;
     logisticsSystem(state, 1, ctx);
-    expect(state.res.staples).toBeCloseTo(1e4); // rate-limited: 1e4/s
-    expect(state.res.staplesTotal).toBeCloseTo(1e4);
-    expect(state.res.ore).toBeCloseTo(98);
-    state.res.ore = 0.5; // ore-limited: 2,500
+    expect(state.res.staples).toBeCloseTo(FOUNDRY_RATE); // rate-limited
+    expect(state.res.staplesTotal).toBeCloseTo(FOUNDRY_RATE);
+    expect(state.res.ore).toBeCloseTo(99 * tonnesPerSecond);
+    state.res.ore = 0.5; // ore-limited
     state.res.staples = 0;
     logisticsSystem(state, 1, ctx);
-    expect(state.res.staples).toBeCloseTo(2500);
+    expect(state.res.staples).toBeCloseTo(0.5 * STAPLES_PER_TONNE);
     expect(state.res.ore).toBeCloseTo(0);
     logisticsSystem(state, 1, ctx);
-    expect(state.res.staples).toBeCloseTo(2500);
+    expect(state.res.staples).toBeCloseTo(0.5 * STAPLES_PER_TONNE);
   });
 
   it("scales with foundryRateMult and idles outside the belt", () => {
     const { state, ctx } = beltEngine();
     setCounts(state, { foundry: 2, collector: 10 });
     state.stats.foundryRateMult = 2;
-    state.res.ore = 1000;
+    state.res.ore = 1000 * FOUNDRY_RATE;
     logisticsSystem(state, 1, ctx);
-    expect(state.res.staples).toBeCloseTo(4e4);
+    expect(state.res.staples).toBeCloseTo(FOUNDRY_RATE * 4);
     state.phase = "desk";
     logisticsSystem(state, 1, ctx);
-    expect(state.res.staples).toBeCloseTo(4e4);
+    expect(state.res.staples).toBeCloseTo(FOUNDRY_RATE * 4);
   });
 });
 
@@ -341,7 +342,7 @@ describe("belt entry and tick integration", () => {
     expect(view.surveyedCount).toBe(23);
     expect(view.rigCapacity).toBe(100);
     expect(view.miningRate).toBeCloseTo(100);
-    expect(view.foundryCapacity).toBe(1e4);
+    expect(view.foundryCapacity).toBe(FOUNDRY_RATE);
     expect(view.power.stored).toBe(7);
     expect(view.power.capacity).toBe(500);
     expect(view.counts).not.toBe(state.belt.counts);

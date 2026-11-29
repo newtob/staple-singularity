@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { QUARTER, SUPPLIER_COSTS } from "../../../../src/engine/constants";
+import {
+  QUARTER,
+  QUARTER_FIRST_TARGET,
+  QUARTER_HIT_BASE,
+  QUARTER_HIT_MAX,
+  QUARTER_TARGET_GROWTH,
+  SUPPLIER_COSTS,
+} from "../../../../src/engine/constants";
 import { createRng } from "../../../../src/engine/rng";
 import { createInitialState, createPrestige } from "../../../../src/engine/state";
 import { reviewDelta } from "../../../../src/engine/systems/board";
@@ -199,10 +206,10 @@ describe("forecast", () => {
 describe("board quarterly review", () => {
   it.each([
     { revenue: 400, target: 500, delta: -3 },
-    { revenue: 500, target: 500, delta: 5 },
-    { revenue: 600, target: 500, delta: 6 },
-    { revenue: 1000, target: 500, delta: 10 },
-    { revenue: 5000, target: 500, delta: 15 },
+    { revenue: 500, target: 500, delta: QUARTER_HIT_BASE },
+    { revenue: 600, target: 500, delta: QUARTER_HIT_BASE + 1 },
+    { revenue: 1000, target: 500, delta: QUARTER_HIT_BASE + 5 },
+    { revenue: 5000, target: 500, delta: QUARTER_HIT_MAX },
   ])("revenue $revenue vs target $target changes confidence by $delta", ({ revenue, target, delta }) => {
     expect(reviewDelta(revenue, target)).toBe(delta);
   });
@@ -223,7 +230,7 @@ describe("board quarterly review", () => {
     e.state.t = e.state.station.quarter.endsAt;
     tick(e.state, 0.1, e.ctx);
     expect(e.state.res.confidence).toBe(100);
-    expect(e.state.station.quarter.target).toBe(1600);
+    expect(e.state.station.quarter.target).toBe(Math.max(QUARTER_FIRST_TARGET, QUARTER_TARGET_GROWTH * 1000));
     expect(e.state.station.quarter.lastRevenue).toBe(1000);
     expect(e.state.station.quarter.revenue).toBe(0);
     expect(e.state.milestones["ms-quarter-hit"]).toBeDefined();
@@ -249,7 +256,7 @@ describe("board quarterly review", () => {
     e.state.station.quarter.revenue = 1000;
     e.state.t = e.state.station.quarter.endsAt;
     tick(e.state, 0.1, e.ctx);
-    expect(e.state.station.quarter.target).toBe(3200);
+    expect(e.state.station.quarter.target).toBe(Math.max(QUARTER_FIRST_TARGET, QUARTER_TARGET_GROWTH * 1000 * 2));
   });
 });
 

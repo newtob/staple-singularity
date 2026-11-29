@@ -171,9 +171,9 @@ describe("order spawning", () => {
     { type: school, price: 0.04, rep: 0, w: 3 },
     { type: school, price: 0.05, rep: 0, w: 2 },
     { type: school, price: 0.07, rep: 0, w: 0 },
-    { type: bindery, price: 0.05, rep: 24, w: 0 },
-    { type: bindery, price: 0.05, rep: 25, w: 1 },
-    { type: bindery, price: 0.13, rep: 25, w: 0.5 },
+    { type: bindery, price: 0.05, rep: bindery.unlockReputation - 1, w: 0 },
+    { type: bindery, price: 0.05, rep: bindery.unlockReputation, w: 1 },
+    { type: bindery, price: 0.13, rep: bindery.unlockReputation, w: 0.5 },
   ])("weight of $type.id at $price rep $rep is $w", ({ type, price, rep, w }) => {
     expect(effectiveWeight(type, price, rep)).toBeCloseTo(w);
   });

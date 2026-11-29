@@ -168,9 +168,9 @@ describe("beginAgain", () => {
 describe("fold perks", () => {
   it("costs baseCost × (level + 1) and stops at the maximum", () => {
     const prestige = createPrestige();
-    expect(foldPerkCost(prestige, "f-hands")).toBe(1);
+    expect(foldPerkCost(prestige, "f-hands")).toBe(FOLD_PERKS["f-hands"].baseCost);
     prestige.perks["f-hands"] = 2;
-    expect(foldPerkCost(prestige, "f-hands")).toBe(3);
+    expect(foldPerkCost(prestige, "f-hands")).toBe(FOLD_PERKS["f-hands"].baseCost * 3);
     prestige.perks["f-hands"] = FOLD_PERKS["f-hands"].max;
     expect(foldPerkCost(prestige, "f-hands")).toBeUndefined();
   });
@@ -182,10 +182,11 @@ describe("fold perks", () => {
       ok: false,
       error: { reason: "unaffordable" },
     });
+    const coresCost = FOLD_PERKS["f-cores"].baseCost;
     prestige.folds = 10;
     expect(dispatch(state, { kind: "buyFoldPerk", perk: "f-cores" }, ctx).ok).toBe(true);
     expect(prestige.perks["f-cores"]).toBe(1);
-    expect(prestige.folds).toBe(8);
+    expect(prestige.folds).toBe(10 - coresCost);
     expect(hash(state)).toBe(before); // applies from the next run
     prestige.perks["f-calm"] = FOLD_PERKS["f-calm"].max;
     expect(dispatch(state, { kind: "buyFoldPerk", perk: "f-calm" }, ctx)).toEqual({

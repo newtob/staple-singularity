@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dispatch } from "../../../../src/engine/commands";
-import { BIND_STAPLES, ENTROPY_RESET, TICK } from "../../../../src/engine/constants";
+import { BIND_STAPLES, BIND_STAPLES_GROWTH, ENTROPY_RESET, TICK } from "../../../../src/engine/constants";
 import { createRng } from "../../../../src/engine/rng";
 import {
   createInitialState,
@@ -38,21 +38,21 @@ function neighbourOfBound(state: GameState): number {
 }
 
 describe("binding cost", () => {
-  it("is coherence 20 × (1 + 0.15 × bound) × edge × mult, plus staples 1e15 × 1.35^bound", () => {
+  it("is coherence 20 × (1 + 0.15 × bound) × edge × mult, plus staples BIND_STAPLES × BIND_STAPLES_GROWTH^bound", () => {
     const { state } = beyondEngine();
     const region = neighbourOfBound(state);
     const edge = bindingEdgeLength(state, region);
     expect(edge).toBeDefined();
     const cost = bindCost(state, region);
     expect(cost?.coherence).toBeCloseTo(20 * 1.0 * (edge ?? 0) * 1.0 + 20 * 0.15 * (edge ?? 0), 10);
-    expect(cost?.staples).toBe(BIND_STAPLES * 1.35);
+    expect(cost?.staples).toBe(BIND_STAPLES * BIND_STAPLES_GROWTH);
     state.cosmos.bound.push(region);
     state.stats.bindCostMult = 0.5;
     const next = neighbourOfBound(state);
     const nextEdge = bindingEdgeLength(state, next) ?? 0;
     const nextCost = bindCost(state, next);
     expect(nextCost?.coherence).toBeCloseTo(20 * (1 + 0.15 * 2) * nextEdge * 0.5, 10);
-    expect(nextCost?.staples).toBeCloseTo(1e15 * 1.35 ** 2, 0);
+    expect(nextCost?.staples).toBeCloseTo(BIND_STAPLES * BIND_STAPLES_GROWTH ** 2, 0);
   });
 
   it("uses the shortest edge to a bound region and refuses bound or distant regions", () => {
