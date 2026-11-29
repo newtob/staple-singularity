@@ -2,7 +2,7 @@ import { type Command, type CommandError, LABELS, type LabelId } from "../engine
 import { game } from "../game.svelte";
 import { notify } from "../shell/notify";
 
-function describe(error: CommandError, needs: LabelId | undefined): string {
+function describeFailure(error: CommandError, needs: LabelId | undefined): string {
   switch (error.reason) {
     case "unaffordable":
       return needs === undefined ? "Insufficient resources." : `Insufficient ${LABELS[needs].long}.`;
@@ -24,6 +24,6 @@ export function act(cmd: Command, needs?: LabelId): boolean {
   if (result.ok) {
     return true;
   }
-  notify("caution", describe(result.error, needs));
+  notify("caution", describeFailure(result.error, needs));
   return false;
 }

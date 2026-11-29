@@ -123,10 +123,6 @@ test.describe("stage 2: the station", () => {
   });
 
   test("Unsupervised Operations, once confirmed, ends the human market and opens stage 3", async ({ game, page }) => {
-    // BLOCKED BY AN APP BUG (reported in the T12 handback): after "Proceed" the stage becomes 3 and the stage card
-    // opens, but the "Withdraw oversight?" alert dialog stays open on top of it and swallows every click, so the card
-    // cannot be dismissed. Remove this line once the confirmation closes.
-    test.fixme(true, "unsupervised-dialog stays open after unsupervised-confirm");
     await game.importEdited("station", { res: { confidence: 100 }, owned: { "r-self-audit": 1 } });
     await game.openPanel("board");
     const mandate = page.getByTestId("mandate-m-unsupervised");

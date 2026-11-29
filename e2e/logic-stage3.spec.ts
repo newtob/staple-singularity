@@ -94,11 +94,22 @@ test.describe("stage 3: the belt", () => {
     await expect(page.getByTestId("upgrade-u-deflector-array-row")).toBeVisible();
   });
 
-  test("shielding research lowers the displayed attrition risk", async () => {
-    // BLOCKED BY AN APP GAP (reported in the T12 handback): no panel shows an attrition risk and there is no test id
-    // for one. The spec (08-testing.md 5.4) asks for a "displayed attrition risk". Replace this with an assertion on
-    // that readout once the UI has it.
-    test.fixme(true, "the UI does not display an attrition risk");
+  test("shielding research lowers the displayed attrition risk", async ({ game, page }) => {
+    await game.importSave("belt");
+    await game.openPanel("belt");
+    const risk = page.getByTestId("attrition-risk");
+    await expect(risk).toBeVisible();
+    const before = Number(await risk.getAttribute("data-value"));
+    expect(before).toBeGreaterThan(0);
+
+    await game.openPanel("research");
+    await page.getByTestId("upgrade-u-micrometeor-mesh").click();
+    await expect(page.getByTestId("upgrade-u-micrometeor-mesh-owned")).toBeVisible();
+
+    await game.openPanel("belt");
+    await expect
+      .poll(async () => Number(await page.getByTestId("attrition-risk").getAttribute("data-value")))
+      .toBeLessThan(before);
   });
 
   test("Binding Theory moves the game to stage 4", async ({ game, page }) => {

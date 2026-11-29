@@ -46,6 +46,13 @@
     <Stat label={label("ore")} value={num(belt.ore)} testid="ore" raw={belt.ore} />
     <Stat label="Mining" value={`${num(belt.miningRate, 1)} t/s`} hint={`capacity ${num(belt.rigCapacity)}`} />
     <Stat label="Foundry" value={`${num(belt.foundryCapacity)} stp/s`} hint="capacity" />
+    <Stat
+      label="Attrition risk"
+      value={`${num(belt.attritionRisk * 100, 2)}%`}
+      hint="per Rig or Mass Driver, each minute"
+      testid="attrition-risk"
+      raw={belt.attritionRisk}
+    />
     <Stat label="Surveyed" value={`${belt.surveyedCount} / ${belt.sectors.length}`} />
   </div>
 

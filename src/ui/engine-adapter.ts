@@ -72,6 +72,7 @@ export {
   type UpgradeId,
 } from "../engine/content/types";
 export { ALL_UPGRADES, UPGRADE_BY_ID, UPGRADES } from "../engine/content/upgrades";
+export { attritionChance } from "../engine/systems/attrition";
 export { structureCost } from "../engine/systems/belt";
 export { campaignCost } from "../engine/systems/campaigns";
 export { cycleCap, cycleRate } from "../engine/systems/compute";

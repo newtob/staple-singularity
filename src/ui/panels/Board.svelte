@@ -69,7 +69,10 @@
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Cancel data-testid="unsupervised-cancel">Not yet</AlertDialog.Cancel>
-      <AlertDialog.Action data-testid="unsupervised-confirm" onclick={() => buy(ONE_WAY)}>Proceed</AlertDialog.Action>
+      <AlertDialog.Action data-testid="unsupervised-confirm" onclick={() => {
+          buy(ONE_WAY);
+          isConfirmOpen = false;
+        }}>Proceed</AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

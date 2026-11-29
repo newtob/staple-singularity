@@ -13,6 +13,8 @@
 
   let exported = $state("");
   let importText = $state("");
+  let isResetOpen = $state(false);
+  let isWipeOpen = $state(false);
   let fileInput = $state<HTMLInputElement | null>(null);
 
   function preview(): void {
@@ -131,7 +133,7 @@
 
       <div class="flex flex-col gap-2">
         <span class="card-t">Danger zone</span>
-        <AlertDialog.Root>
+        <AlertDialog.Root bind:open={isResetOpen}>
           <AlertDialog.Trigger data-testid="reset-run">
             {#snippet child({ props })}
               <Button {...props} variant="outline">Reset run</Button>
@@ -146,14 +148,17 @@
             </AlertDialog.Header>
             <AlertDialog.Footer>
               <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-              <AlertDialog.Action data-testid="reset-run-confirm" onclick={() => game.resetRun()}>
+              <AlertDialog.Action data-testid="reset-run-confirm" onclick={() => {
+                game.resetRun();
+                isResetOpen = false;
+              }}>
                 Reset run
               </AlertDialog.Action>
             </AlertDialog.Footer>
           </AlertDialog.Content>
         </AlertDialog.Root>
 
-        <AlertDialog.Root>
+        <AlertDialog.Root bind:open={isWipeOpen}>
           <AlertDialog.Trigger data-testid="wipe-all">
             {#snippet child({ props })}
               <Button {...props} variant="destructive">Wipe everything</Button>
@@ -168,7 +173,10 @@
             </AlertDialog.Header>
             <AlertDialog.Footer>
               <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-              <AlertDialog.Action data-testid="wipe-all-confirm" onclick={() => game.wipeAll()}>
+              <AlertDialog.Action data-testid="wipe-all-confirm" onclick={() => {
+                game.wipeAll();
+                isWipeOpen = false;
+              }}>
                 Wipe everything
               </AlertDialog.Action>
             </AlertDialog.Footer>

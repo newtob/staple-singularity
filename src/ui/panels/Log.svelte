@@ -18,14 +18,17 @@
 
 <section class="panel-card flex min-h-0 flex-col gap-2 p-3">
   <h2 class="card-t">Log</h2>
-  <ol
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex: a scrollable region must be keyboard-focusable (axe) -->
+  <div
     bind:this={scroller}
     data-testid="log"
     role="log"
     aria-live="polite"
     aria-label="Event log"
-    class="flex max-h-36 min-h-16 flex-col gap-1 overflow-auto text-xs leading-relaxed"
+    tabindex="0"
+    class="max-h-36 min-h-16 overflow-auto text-xs leading-relaxed"
   >
+  <ol class="flex flex-col gap-1">
     {#each lines as line, i (line.id)}
       {#if line.marker !== undefined}
         <li class="flex items-center gap-2 pt-1 text-[0.625rem] tracking-wider uppercase" data-testid="log-marker">
@@ -39,4 +42,5 @@
       </li>
     {/each}
   </ol>
+  </div>
 </section>

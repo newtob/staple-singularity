@@ -4,6 +4,7 @@
  */
 import {
   ALL_UPGRADES,
+  attritionChance,
   BELT_STRUCTURE_IDS,
   BELT_STRUCTURES,
   type BeltStructureId,
@@ -169,6 +170,8 @@ export type PanelModel = {
   readonly belt: BeltView & {
     readonly structures: readonly StructureRow[];
     readonly isBulk: boolean;
+    /** Per-structure loss probability for one attrition roll (0 to 1). */
+    readonly attritionRisk: number;
     readonly foundryDraw: number;
   };
   readonly cosmos: CosmosView;
@@ -345,6 +348,7 @@ export function buildModel(state: GameState, prestige: Prestige, history: Histor
       ...belt,
       structures: structureRows(state),
       isBulk: state.features["bulk-build"] === true,
+      attritionRisk: attritionChance(state),
       foundryDraw: state.belt.counts.foundry * BELT_STRUCTURES.foundry.power,
     },
     cosmos,

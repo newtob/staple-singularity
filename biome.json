@@ -49,6 +49,10 @@
   },
   "overrides": [
     {
+      "includes": ["src/ui/panels/Log.svelte"],
+      "linter": { "rules": { "a11y": { "noNoninteractiveTabindex": "off" } } }
+    },
+    {
       "includes": ["src/engine/**"],
       "linter": {
         "rules": {

@@ -52,8 +52,6 @@ test.describe("the Last Fastening", () => {
     await page.getByTestId("settings-open").click();
     await page.getByTestId("reset-run").click();
     await page.getByTestId("reset-run-confirm").click();
-    // The confirmation does not close itself (see the fixme test below), so dismiss it the way a player would.
-    await page.keyboard.press("Escape");
     await expect(page.getByTestId("reset-run-confirm")).toBeHidden();
     await game.closeOverlays();
 
@@ -62,9 +60,6 @@ test.describe("the Last Fastening", () => {
   });
 
   test("confirming Reset run closes its confirmation", async ({ game, page }) => {
-    // BLOCKED BY AN APP BUG (reported in the T12 handback): bits-ui 2.22.0 AlertDialog.Action only carries attributes
-    // and never closes the dialog, so "Reset run", "Wipe everything" and "Proceed" all leave their dialog open.
-    test.fixme(true, "AlertDialog.Action does not close its dialog");
     await game.importSave("desk");
     await page.getByTestId("menu").click();
     await page.getByTestId("settings-open").click();

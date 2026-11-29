@@ -344,6 +344,14 @@
   box-shadow: var(--toast-shadow) !important;
 }
 
+/* Keep toasts above the mobile bottom nav (hidden from the md breakpoint up). */
+@media (max-width: 767px) {
+  [data-sonner-toaster] {
+    --offset-bottom: 4.75rem !important;
+    --mobile-offset-bottom: 4.75rem !important;
+  }
+}
+
 /* ---------- glitch ----------
    Whole-screen (stages 2-3): cloned slices of .gc jump sideways, colour split, tear line, eye flicker.
    Heading ripple (stage 4): .hg on each heading in turn, text scrambled by glitch.ts.

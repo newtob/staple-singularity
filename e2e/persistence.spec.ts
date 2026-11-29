@@ -62,8 +62,6 @@ test.describe("persistence", () => {
 
     await page.getByTestId("wipe-all").click();
     await page.getByTestId("wipe-all-confirm").click();
-    // The confirmation stays open after the action (a known app bug, see logic-stage4-ending.spec.ts).
-    await page.keyboard.press("Escape");
     await expect(page.getByTestId("wipe-all-confirm")).toBeHidden();
     await game.closeOverlays();
     await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "0");
