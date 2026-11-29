@@ -281,6 +281,11 @@ describe("scripted runs", () => {
     expect(runWithPrestige(8, log)).toBe(runWithPrestige(8, log));
   });
 
+  it("matches the golden hash for seed 42 and its 2000-command log", () => {
+    // Update this value in the same PR as any intentional engine or balance change, and explain why.
+    expect(runWithPrestige(42, scriptedCommands(42, 2000))).toBe("b809f332");
+  });
+
   it("leaves the state unchanged when ending and region commands are refused", () => {
     const { state, ctx } = makeEngine();
     const before = cloneState(state);
