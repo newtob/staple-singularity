@@ -38,7 +38,9 @@ test.describe("deployed site", () => {
 
   test("the site is served over HTTPS with HSTS", async ({ request, baseURL }) => {
     expect(baseURL?.startsWith("https://")).toBe(true);
-    const response = await request.get("/");
+    // One slow connect should not fail the check, so a timed-out request is retried once.
+    const get = (): ReturnType<typeof request.get> => request.get("/", { timeout: 20_000 });
+    const response = await get().catch(get);
     expect(response.headers()["strict-transport-security"]).toMatch(/max-age=\d+/);
   });
 
