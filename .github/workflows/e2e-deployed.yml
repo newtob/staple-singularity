@@ -33,7 +33,7 @@ jobs:
       - name: Run deployed e2e
         env:
           DEPLOY_URL: ${{ github.event.deployment_status.environment_url }}
-        run: just e2e-deployed URL="$DEPLOY_URL"
+        run: just e2e-deployed "$DEPLOY_URL"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
