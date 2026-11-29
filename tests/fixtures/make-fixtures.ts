@@ -7,11 +7,12 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { BELT_GATE_STAPLES } from "../../src/engine/constants";
+import { BELT_GATE_STAPLES, BIND_STAPLES } from "../../src/engine/constants";
 import { canAfford, isUnlocked } from "../../src/engine/content/interpret";
 import { UPGRADE_BY_ID } from "../../src/engine/content/upgrades";
 import { exportSave } from "../../src/engine/save/serialize";
 import { cloneState, type GameState } from "../../src/engine/state";
+import { coherenceCap } from "../../src/engine/systems/cosmos";
 import type { Bot } from "../sim/bot";
 import { playToLastFastening } from "../sim/run";
 
@@ -114,6 +115,14 @@ function withBeltStock(state: GameState): GameState {
   return s;
 }
 
+/** The `beyond` fixture holds full coherence and enough staples to bind an adjacent region straight away. */
+function withBindStock(state: GameState): GameState {
+  const s = cloneState(state);
+  s.res.coherence = Math.max(s.res.coherence, coherenceCap(s));
+  s.res.staples = Math.max(s.res.staples, BIND_STAPLES * 10);
+  return s;
+}
+
 /** Reputation 99 and an open order that can be filled now: filling any order crosses the gate. */
 function deskRep99(desk: GameState): GameState {
   const s = cloneState(desk);
@@ -164,7 +173,7 @@ export function buildFixtures(): Record<string, GameState> {
     "station-quarter-end": run["station-quarter-end"],
     belt: withBeltStock(run.belt),
     "belt-pre-binding": run["belt-pre-binding"],
-    beyond: run.beyond,
+    beyond: withBindStock(run.beyond),
     "last-fastening": run["last-fastening"],
   };
 }

@@ -57,8 +57,9 @@ test.describe("stage 3: the belt", () => {
     for (let i = 0; i < 3; i += 1) {
       await page.getByTestId("build-driver-1").click();
     }
-    await expect(page.getByTestId("count-rig")).toContainText("6");
-    await expect(page.getByTestId("count-driver")).toContainText("3");
+    // The belt starts with one Rig and one Mass Driver, so the totals include them.
+    await expect(page.getByTestId("count-rig")).toContainText("7");
+    await expect(page.getByTestId("count-driver")).toContainText("4");
     await expect(page.getByTestId("count-foundry")).toContainText("1");
 
     const before = await stapleStock(game, "belt");
