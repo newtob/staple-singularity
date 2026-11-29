@@ -130,7 +130,9 @@ export function editFixture(name: FixtureName, patch: FixturePatch): string {
     if (!isRecord(target)) {
       throw new Error(`fixture ${name} has no ${key}`);
     }
-    Object.assign(target, patch[key] ?? {});
+    for (const [field, value] of Object.entries(patch[key] ?? {})) {
+      target[field] = value;
+    }
   }
   return `SS1:${Buffer.from(JSON.stringify(file), "utf8").toString("base64")}`;
 }
