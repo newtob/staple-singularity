@@ -33,7 +33,8 @@ export function tick(state: GameState, dt: number, ctx: EngineCtx): void {
     campaignsSystem(state, dt, ctx);
   }
 
-  // 2. Stage 2 systems (each returns early once it stops running).
+  // 2. Stage 2 systems. Compute, forecast, research and supply keep running in later stages (cycles and insight carry
+  // over); the board system stops itself when the human market closes.
   if (isPhaseAtLeast(phase, "station")) {
     computeSystem(state, dt, ctx);
     forecastSystem(state, dt, ctx);

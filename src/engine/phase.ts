@@ -1,4 +1,11 @@
-import { BELT_GATE_STAPLES, BELT_START_ASSETS, PRESSES_PER_RIG, REP_GATE } from "./constants";
+import {
+  ATTRITION_PERIOD,
+  BELT_GATE_STAPLES,
+  BELT_START_ASSETS,
+  FORECAST_PERIOD,
+  PRESSES_PER_RIG,
+  REP_GATE,
+} from "./constants";
 import { PHASES, type Phase } from "./content/types";
 import type { EngineCtx } from "./state";
 import { appendLog, type GameState } from "./state";
@@ -21,6 +28,8 @@ export function enterPhase(state: GameState, to: Phase, ctx: EngineCtx): void {
     // `f-cores` pre-seeds res.cores while on the desk, so this adds the base core on top.
     state.res.cores += 1;
     state.res.cache = 1;
+    // Periodic timers start with the stage, so the stage 1 time already spent is not replayed as a backlog.
+    state.station.forecast.nextRoundAt = state.t + FORECAST_PERIOD;
   } else if (to === "belt") {
     const rigs = Math.max(1, Math.floor((state.desk.bench + state.desk.line) / PRESSES_PER_RIG));
     state.belt.counts.rig += rigs;
@@ -31,6 +40,7 @@ export function enterPhase(state: GameState, to: Phase, ctx: EngineCtx): void {
     state.desk.bench = 0;
     state.desk.line = 0;
     state.desk.orders = [];
+    state.belt.nextAttritionAt = state.t + ATTRITION_PERIOD;
   }
   ctx.emit({ kind: "phase", from, to });
   appendLog(state, ctx, `phase-${to}`);

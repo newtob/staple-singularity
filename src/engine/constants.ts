@@ -10,7 +10,6 @@ export const LOG_MAX = 200;
 export const START_STRIP = 1000;
 export const START_PRICE = 0.05;
 export const START_ORDER_SLOTS = 3;
-export const MAX_ORDER_SLOTS = 8;
 
 export const BENCH_PRESS = { rate: 1, baseCost: 6, growth: 1.1, unlockCredits: 5 } as const;
 export const LINE_PRESS = { rate: 40, baseCost: 600, growth: 1.07 } as const;
@@ -106,14 +105,6 @@ export const QUARTER_HIT_BASE = 8;
 export const QUARTER_HIT_MAX = 20;
 export const QUARTER_MISS_PENALTY = 3;
 export const CONFIDENCE_MAX = 100;
-
-export const MANDATE_REPEATABLE_BASE_COST = 3;
-export const MANDATE_REPEATABLE_GROWTH = 1.15;
-export const MANDATE_COSTS = {
-  "m-delegated-purchasing": 10,
-  "m-procurement": 15,
-  "m-unsupervised": 80,
-} as const;
 
 export const SUPPLIER_COSTS: readonly number[] = [10_000, 25_000, 60_000, 150_000, 400_000, 1_000_000];
 export const SUPPLIER_SUPPLY_FACTOR = 0.92;
