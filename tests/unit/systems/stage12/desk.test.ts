@@ -221,7 +221,7 @@ describe("order spawning", () => {
     e.state.desk.price = 1;
     run(e, 130);
     expect(e.state.desk.orders).toHaveLength(0);
-    const warnings = e.state.log.filter((l) => l.message === "order-price-warning");
+    const warnings = e.state.log.filter((l) => l.message === "msg-pricing-tolerance");
     expect(warnings.length).toBe(2);
   });
 

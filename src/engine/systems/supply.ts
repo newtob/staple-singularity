@@ -7,7 +7,7 @@ import { appendLog, type EngineCtx, type GameState } from "../state";
 
 type Cmd<K extends Command["kind"]> = Extract<Command, { kind: K }>;
 
-export const SUPPLIER_MESSAGE = "supplier-acquired";
+export const SUPPLIER_MESSAGE = "msg-supplier-acquired";
 
 /** Suppliers change stats once, on acquisition; nothing runs per tick. */
 export function supplySystem(_state: GameState, _dt: number, _ctx: EngineCtx): void {}

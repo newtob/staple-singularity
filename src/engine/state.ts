@@ -16,8 +16,6 @@ import {
   QUARTER,
   QUARTER_FIRST_TARGET,
   REGION_COUNT,
-  REGION_MAX_EDGES,
-  REGION_MIN_EDGES,
   SECTOR_COUNT,
   SECTOR_RESERVE_MAX,
   SECTOR_RESERVE_MIN,
@@ -38,10 +36,16 @@ import type {
   UpgradeId,
 } from "./content/types";
 import { createRng, type Rng, type RngState, seedStreams } from "./rng";
+import { generateEdges } from "./systems/cosmos-graph";
 
 // ---- Engine context and events (re-exported by commands.ts and tick.ts) ----
 
-export type EngineCtx = { readonly rng: Rng; readonly emit: (e: EngineEvent) => void };
+export type EngineCtx = {
+  readonly rng: Rng;
+  readonly emit: (e: EngineEvent) => void;
+  /** Persistent Fold state. When present the ending and Fold commands use it; the engine mutates it in place. */
+  readonly prestige?: Prestige | undefined;
+};
 
 export type EngineEvent =
   | { kind: "milestone"; id: MilestoneId }
@@ -183,57 +187,6 @@ function generateRegions(rng: Rng): Region[] {
     }
   }
   return points;
-}
-
-function generateEdges(regions: Region[]): Edge[] {
-  const dist = (a: number, b: number): number => {
-    const p = regions[a];
-    const q = regions[b];
-    return p === undefined || q === undefined ? Number.POSITIVE_INFINITY : Math.hypot(p.x - q.x, p.y - q.y);
-  };
-  const n = regions.length;
-  const degree: number[] = new Array<number>(n).fill(0);
-  const key = (a: number, b: number): string => (a < b ? `${a}:${b}` : `${b}:${a}`);
-  const seen = new Set<string>();
-  const edges: Edge[] = [];
-  const addEdge = (a: number, b: number): void => {
-    seen.add(key(a, b));
-    edges.push({ a: Math.min(a, b), b: Math.max(a, b), length: dist(a, b) });
-    degree[a] = (degree[a] ?? 0) + 1;
-    degree[b] = (degree[b] ?? 0) + 1;
-  };
-
-  // Prim's minimum spanning tree guarantees connectivity.
-  const inTree = new Set<number>([0]);
-  while (inTree.size < n) {
-    let best: { a: number; b: number; d: number } | undefined;
-    for (const a of inTree) {
-      if ((degree[a] ?? 0) >= REGION_MAX_EDGES) continue;
-      for (let b = 0; b < n; b++) {
-        if (inTree.has(b)) continue;
-        const d = dist(a, b);
-        if (best === undefined || d < best.d) best = { a, b, d };
-      }
-    }
-    if (best === undefined) break;
-    addEdge(best.a, best.b);
-    inTree.add(best.b);
-  }
-
-  // Nearest-neighbour edges until every node has at least the minimum degree.
-  for (let a = 0; a < n; a++) {
-    while ((degree[a] ?? 0) < REGION_MIN_EDGES) {
-      let best: { b: number; d: number } | undefined;
-      for (let b = 0; b < n; b++) {
-        if (b === a || seen.has(key(a, b)) || (degree[b] ?? 0) >= REGION_MAX_EDGES) continue;
-        const d = dist(a, b);
-        if (best === undefined || d < best.d) best = { b, d };
-      }
-      if (best === undefined) break;
-      addEdge(a, best.b);
-    }
-  }
-  return edges;
 }
 
 export function createInitialState(seed: number, prestige: Prestige): GameState {

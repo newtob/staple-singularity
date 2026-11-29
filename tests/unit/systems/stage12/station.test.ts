@@ -1,21 +1,14 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { QUARTER, SUPPLIER_COSTS } from "../../../../src/engine/constants";
-import type { Milestone } from "../../../../src/engine/content/types";
 import { createRng } from "../../../../src/engine/rng";
 import { createInitialState, createPrestige } from "../../../../src/engine/state";
 import { reviewDelta } from "../../../../src/engine/systems/board";
-import { registerMilestones, registerUpgrades } from "../../../../src/engine/systems/catalogue";
 import { cycleCap, cycleRate } from "../../../../src/engine/systems/compute";
 import { autoBucket, bucketCuts, bucketOf } from "../../../../src/engine/systems/forecast";
 import { stripLot, stripPrice } from "../../../../src/engine/systems/market";
-import { FALLBACK_MILESTONES, fireMilestone } from "../../../../src/engine/systems/milestones";
+import { fireMilestone } from "../../../../src/engine/systems/milestones";
 import { tick } from "../../../../src/engine/tick";
-import { reasonOf, run, STUB_UPGRADES, send, setup, toStation } from "./helpers";
-
-beforeEach(() => {
-  registerUpgrades(STUB_UPGRADES);
-  registerMilestones([]);
-});
+import { reasonOf, run, send, setup, toStation } from "./helpers";
 
 describe("stage 1 to 2 exit", () => {
   it("enters station at REP_GATE with 1 core and 1 cache and fires ms-compute-online", () => {
@@ -234,7 +227,7 @@ describe("board quarterly review", () => {
     expect(e.state.station.quarter.lastRevenue).toBe(1000);
     expect(e.state.station.quarter.revenue).toBe(0);
     expect(e.state.milestones["ms-quarter-hit"]).toBeDefined();
-    expect(e.state.log.some((l) => l.message === "board-review-hit")).toBe(true);
+    expect(e.state.log.some((l) => l.message === "msg-review-hit")).toBe(true);
   });
 
   it("a miss costs 3 confidence, floored at 0, and the next target never drops below the opening one", () => {
@@ -245,7 +238,7 @@ describe("board quarterly review", () => {
     tick(e.state, 0.1, e.ctx);
     expect(e.state.res.confidence).toBe(0);
     expect(e.state.station.quarter.target).toBe(500);
-    expect(e.state.log.some((l) => l.message === "board-review-miss")).toBe(true);
+    expect(e.state.log.some((l) => l.message === "msg-review-miss")).toBe(true);
     expect(e.state.milestones["ms-quarter-hit"]).toBeUndefined();
   });
 
@@ -263,21 +256,22 @@ describe("board quarterly review", () => {
 describe("upgrades and mandates", () => {
   it("buyUpgrade applies effects and reports each error reason", () => {
     const e = setup();
-    expect(reasonOf(send(e, { kind: "buyUpgrade", id: "u-nope" }))).toBe("invalid");
     expect(reasonOf(send(e, { kind: "buyUpgrade", id: "m-core" }))).toBe("invalid");
-    expect(reasonOf(send(e, { kind: "buyUpgrade", id: "u-bench-boost" }))).toBe("unaffordable");
-    e.state.res.credits = 10;
-    expect(send(e, { kind: "buyUpgrade", id: "u-bench-boost" }).ok).toBe(true);
-    expect(e.state.stats.benchRateMult).toBe(2);
-    expect(reasonOf(send(e, { kind: "buyUpgrade", id: "u-bench-boost" }))).toBe("owned");
+    expect(reasonOf(send(e, { kind: "buyUpgrade", id: "u-steady-hands" }))).toBe("locked");
+    e.state.milestones["ms-first-credit"] = 0;
+    expect(reasonOf(send(e, { kind: "buyUpgrade", id: "u-steady-hands" }))).toBe("unaffordable");
+    e.state.res.credits = 60;
+    const before = e.state.stats.manualPress;
+    expect(send(e, { kind: "buyUpgrade", id: "u-steady-hands" }).ok).toBe(true);
+    expect(e.state.stats.manualPress).toBe(before + 1);
+    expect(reasonOf(send(e, { kind: "buyUpgrade", id: "u-steady-hands" }))).toBe("owned");
   });
 
   it("buyMandate: repeatable cost grows 1.15^n, errors are reported", () => {
     const e = setup();
     expect(reasonOf(send(e, { kind: "buyMandate", id: "m-core" }))).toBe("locked");
     toStation(e);
-    expect(reasonOf(send(e, { kind: "buyMandate", id: "u-bench-boost" }))).toBe("invalid");
-    expect(reasonOf(send(e, { kind: "buyMandate", id: "m-none" }))).toBe("invalid");
+    expect(reasonOf(send(e, { kind: "buyMandate", id: "u-steady-hands" }))).toBe("invalid");
     expect(reasonOf(send(e, { kind: "buyMandate", id: "m-core" }))).toBe("unaffordable");
     e.state.res.confidence = 20;
     expect(send(e, { kind: "buyMandate", id: "m-core" }).ok).toBe(true);
@@ -306,7 +300,7 @@ describe("upgrades and mandates", () => {
     e.state.res.credits = 777;
     e.state.res.cycles = 42;
     expect(reasonOf(send(e, { kind: "buyMandate", id: "m-unsupervised" }))).toBe("locked");
-    expect(send(e, { kind: "buyUpgrade", id: "r-self-audit" }).ok).toBe(true);
+    e.state.owned["r-self-audit"] = 1;
     expect(send(e, { kind: "buyMandate", id: "m-unsupervised" }).ok).toBe(true);
 
     expect(e.state.phase).toBe("belt");
@@ -373,27 +367,10 @@ describe("milestones", () => {
     expect(e.events.filter((ev) => ev.kind === "milestone" && ev.id === id)).toHaveLength(1);
   });
 
-  it("uses a registered table in preference to the fallback and logs its message", () => {
-    const table: Milestone[] = [
-      {
-        id: "ms-thousand",
-        when: { kind: "resourceAtLeast", resource: "staplesTotal", value: 1 },
-        message: "custom-msg",
-      },
-    ];
-    registerMilestones(table);
-    const e = setup();
-    e.state.res.staplesTotal = 1;
-    tick(e.state, 0.1, e.ctx);
-    expect(e.state.log.at(-1)?.message).toBe("custom-msg");
-    expect(e.state.milestones["ms-first-credit"]).toBeUndefined();
-  });
-
-  it("fireMilestone falls back to the id as message and fires only once", () => {
+  it("fireMilestone logs the catalogue message and fires only once", () => {
     const e = setup();
     expect(fireMilestone(e.state, e.ctx, "ms-first-forecast")).toBe(true);
     expect(fireMilestone(e.state, e.ctx, "ms-first-forecast")).toBe(false);
-    expect(e.state.log.at(-1)?.message).toBe("ms-first-forecast");
-    expect(FALLBACK_MILESTONES.length).toBeGreaterThan(0);
+    expect(e.state.log.at(-1)?.message).toBe("msg-ms-first-forecast");
   });
 });

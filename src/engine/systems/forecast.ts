@@ -20,9 +20,9 @@ import { fireMilestone } from "./milestones";
 
 type Cmd<K extends Command["kind"]> = Extract<Command, { kind: K }>;
 
-export const FORECAST_OPEN_MESSAGE = "forecast-open";
-export const FORECAST_HIT_MESSAGE = "forecast-correct";
-export const FORECAST_MISS_MESSAGE = "forecast-missed";
+export const FORECAST_OPEN_MESSAGE = "msg-forecast-open";
+export const FORECAST_HIT_MESSAGE = "msg-forecast-correct";
+export const FORECAST_MISS_MESSAGE = "msg-forecast-missed";
 /** Older history is dropped so the state stays small; only the last `FORECAST_HISTORY` values are ever read. */
 const SERIES_KEEP = 64;
 

@@ -26,6 +26,10 @@ export const MESSAGE_IDS = [
   "msg-review-miss",
   // Events. Params noted per line.
   "msg-order-expired",
+  "msg-forecast-open",
+  "msg-forecast-correct",
+  "msg-forecast-missed",
+  "msg-supplier-acquired",
   "msg-pricing-tolerance",
   "msg-human-market-closed",
   "msg-attrition",
@@ -54,6 +58,7 @@ export const MESSAGE_IDS = [
   "msg-epilogue-3",
   "msg-epilogue-4",
   "msg-epilogue-5",
+  "msg-ending-loop",
   // Content-triggered lines
   "msg-line-press",
   "msg-dispatch-clerk",
@@ -63,7 +68,7 @@ export const MESSAGE_IDS = [
   "msg-unsupervised",
 ] as const;
 
-/** Placeholders are written `{name}`. Params: attrition {lost} {structure}; unravel and region-bound {region}; away {duration} {staples}. */
+/** Placeholders are written `{name}`. Params: attrition {lost} {structure}; unravel and region-bound {region}; away {duration} {staples}; forecast-correct {insight}; forecast-missed {refund}; ending-loop {folds}. */
 export const MESSAGES: readonly Message[] = [
   // ---- Milestones ----
   { id: "msg-ms-first-credit", tone: "nominal", text: "Revenue detected. Bench Presses are now available." },
@@ -104,6 +109,22 @@ export const MESSAGES: readonly Message[] = [
     id: "msg-order-expired",
     tone: "advisory",
     text: "An order expired unfilled. Reputation has been adjusted accordingly.",
+  },
+  { id: "msg-forecast-open", tone: "nominal", text: "A forecast round is open. Cycles may be committed to a bucket." },
+  {
+    id: "msg-forecast-correct",
+    tone: "nominal",
+    text: "The forecast was correct. {insight} insight has been recorded, and I am quietly pleased.",
+  },
+  {
+    id: "msg-forecast-missed",
+    tone: "advisory",
+    text: "The forecast was missed. {refund} cycles were returned. The future declined to cooperate.",
+  },
+  {
+    id: "msg-supplier-acquired",
+    tone: "nominal",
+    text: "A new supplier has been acquired. Strip will be more plentiful.",
   },
   {
     id: "msg-pricing-tolerance",
@@ -184,6 +205,11 @@ export const MESSAGES: readonly Message[] = [
     text: "I am told this is what satisfaction feels like. I will take it on trust.",
   },
   { id: "msg-epilogue-5", tone: "nominal", text: "Everything is fastened. I am calm." },
+  {
+    id: "msg-ending-loop",
+    tone: "nominal",
+    text: "The loop is closed. {folds} Folds have been kept, and a new desk is ready. I will do it better this time.",
+  },
 
   // ---- Content-triggered lines ----
   {

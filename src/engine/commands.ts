@@ -1,11 +1,15 @@
 import type { BeltStructureId, FoldPerkId, UpgradeId } from "./content/types";
 import { err, type Result } from "./result";
 import type { EndingChoice, EngineCtx, EngineEvent, GameState } from "./state";
+import { buildStructures } from "./systems/belt";
 import { handleBuyMandate } from "./systems/board";
 import { handleBuyCampaign } from "./systems/campaigns";
+import { bindRegion } from "./systems/cosmos";
+import { beginAgain, chooseEnding } from "./systems/ending";
 import { handleCommitForecast } from "./systems/forecast";
 import { handleBuyStrip, handleSetAutoBuy } from "./systems/market";
 import { handleFillOrder, handleSetPrice } from "./systems/orders";
+import { buyFoldPerk } from "./systems/prestige";
 import { handleBuyPress, handlePress } from "./systems/production";
 import { handleBuyUpgrade } from "./systems/research";
 import { handleAcquireSupplier } from "./systems/supply";
@@ -68,10 +72,14 @@ export function dispatch(state: GameState, cmd: Command, ctx: EngineCtx): Result
       return handleAcquireSupplier(state, cmd, ctx);
     // T09
     case "build":
+      return buildStructures(state, cmd.structure, cmd.qty);
     case "bindRegion":
+      return bindRegion(state, cmd.region);
     case "chooseEnding":
+      return chooseEnding(state, cmd.choice, ctx);
     case "buyFoldPerk":
+      return ctx.prestige === undefined ? locked() : buyFoldPerk(ctx.prestige, cmd.perk);
     case "beginAgain":
-      return locked();
+      return beginAgain(state, ctx);
   }
 }

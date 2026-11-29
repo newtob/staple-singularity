@@ -263,15 +263,30 @@ describe("tick and phases", () => {
   });
 });
 
-describe("dispatch stubs", () => {
-  it("returns locked and leaves state unchanged for every command", () => {
+describe("scripted runs", () => {
+  /** Runs a command log with a prestige object in the ctx, and hashes the state together with the prestige. */
+  function runWithPrestige(seed: number, commands: readonly Command[]): string {
+    const prestige = createPrestige();
+    const { state, ctx } = makeEngine(seed, prestige);
+    const withPrestige = { ...ctx, prestige };
+    commands.forEach((cmd, i) => {
+      dispatch(state, cmd, withPrestige);
+      if (i % 4 === 0) tick(state, TICK, withPrestige);
+    });
+    return hash({ state, prestige });
+  }
+
+  it("gives an equal hash when a seed and command log are run twice", () => {
+    const log = scriptedCommands(8, 400);
+    expect(runWithPrestige(8, log)).toBe(runWithPrestige(8, log));
+  });
+
+  it("leaves the state unchanged when ending and region commands are refused", () => {
     const { state, ctx } = makeEngine();
     const before = cloneState(state);
-    // T07 implemented the stage 1-2 commands; only the T09 stubs remain.
-    const stubKinds = new Set(["build", "bindRegion", "chooseEnding", "buyFoldPerk", "beginAgain"]);
-    for (const cmd of scriptedCommands(8, 400).filter((c) => stubKinds.has(c.kind))) {
-      expect(dispatch(state, cmd, ctx)).toEqual({ ok: false, error: { reason: "locked" } });
-    }
+    expect(dispatch(state, { kind: "bindRegion", region: 1 }, ctx).ok).toBe(false);
+    expect(dispatch(state, { kind: "chooseEnding", choice: "loop" }, ctx).ok).toBe(false);
+    expect(dispatch(state, { kind: "beginAgain" }, ctx).ok).toBe(false);
     expect(state).toEqual(before);
   });
 });

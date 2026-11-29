@@ -86,12 +86,12 @@ class GameStore {
   #isStarted = false;
   #cleanup: (() => void) | undefined;
 
-  #ctx: EngineCtx = createCtx(this.#state, (event) => this.#onEvent(event));
+  #ctx: EngineCtx = createCtx(this.#state, (event) => this.#onEvent(event), this.#prestige);
 
   /** Replaces the run state and rebuilds the ctx so the RNG streams follow the new state. */
   #setState(state: GameState): void {
     this.#state = state;
-    this.#ctx = createCtx(state, (event) => this.#onEvent(event));
+    this.#ctx = createCtx(state, (event) => this.#onEvent(event), this.#prestige);
   }
 
   get isSaveUnavailable(): boolean {
@@ -172,8 +172,19 @@ class GameStore {
 
   dispatch(cmd: Command): Result<void, CommandError> {
     const result = engineDispatch(this.#state, cmd, this.#ctx);
+    if (result.ok) this.#afterPrestigeCommand(cmd);
     this.#refreshView();
     return result;
+  }
+
+  /** Commands that change prestige or start a new run are saved at once, so Folds are never lost. */
+  #afterPrestigeCommand(cmd: Command): void {
+    const isNewRun = (cmd.kind === "chooseEnding" && cmd.choice === "loop") || cmd.kind === "beginAgain";
+    if (isNewRun) {
+      setGlitchElapsed(0);
+      this.activePanel = "desk";
+    }
+    if (isNewRun || cmd.kind === "buyFoldPerk") this.saveNow();
   }
 
   setActivePanel(id: PanelId): void {

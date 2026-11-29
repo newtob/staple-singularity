@@ -14,8 +14,8 @@ import { isMarketOpen } from "./production";
 
 type Cmd<K extends Command["kind"]> = Extract<Command, { kind: K }>;
 
-export const PRICE_WARNING_MESSAGE = "order-price-warning";
-export const ORDER_EXPIRED_MESSAGE = "order-expired";
+export const PRICE_WARNING_MESSAGE = "msg-pricing-tolerance";
+export const ORDER_EXPIRED_MESSAGE = "msg-order-expired";
 
 /** `ORDER_INTERVAL_BASE / 1.15^(campaignLevel − 1) × orderIntervalMult`. */
 export function orderInterval(state: GameState): number {

@@ -10,16 +10,16 @@ import {
   QUARTER_TARGET_GROWTH,
 } from "../constants";
 import { purchase } from "../content/interpret";
+import { UPGRADE_BY_ID } from "../content/upgrades";
 import { enterPhase } from "../phase";
 import { err, ok, type Result } from "../result";
 import { appendLog, type EngineCtx, type GameState } from "../state";
-import { findUpgrade } from "./catalogue";
 import { fireMilestone } from "./milestones";
 
 type Cmd<K extends Command["kind"]> = Extract<Command, { kind: K }>;
 
-export const REVIEW_HIT_MESSAGE = "board-review-hit";
-export const REVIEW_MISS_MESSAGE = "board-review-miss";
+export const REVIEW_HIT_MESSAGE = "msg-review-hit";
+export const REVIEW_MISS_MESSAGE = "msg-review-miss";
 export const STAGE_EXIT_MANDATE = "m-unsupervised";
 
 /** Confidence change for a quarter: hit `min(15, 5 + floor(5 × (revenue/target − 1)))`, miss `−3`. */
@@ -44,7 +44,7 @@ export function boardSystem(state: GameState, _dt: number, ctx: EngineCtx): void
   appendLog(state, ctx, isHit ? REVIEW_HIT_MESSAGE : REVIEW_MISS_MESSAGE, {
     revenue: Math.round(q.revenue),
     target: Math.round(q.target),
-    delta,
+    confidence: state.res.confidence,
   });
   if (isHit) fireMilestone(state, ctx, "ms-quarter-hit");
   q.lastRevenue = q.revenue;
@@ -55,7 +55,7 @@ export function boardSystem(state: GameState, _dt: number, ctx: EngineCtx): void
 }
 
 export function handleBuyMandate(state: GameState, cmd: Cmd<"buyMandate">, ctx: EngineCtx): Result<void, CommandError> {
-  const mandate = findUpgrade(cmd.id);
+  const mandate = UPGRADE_BY_ID.get(cmd.id);
   if (mandate === undefined || !mandate.id.startsWith("m-")) return err({ reason: "invalid" });
   if (state.phase !== "station") return err({ reason: "locked" });
   const result = purchase(state, mandate, ctx);

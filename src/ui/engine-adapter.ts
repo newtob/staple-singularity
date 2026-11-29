@@ -3,7 +3,7 @@
  * (or thinly wrapped) here.
  */
 import { createRng } from "../engine/rng";
-import type { EngineCtx, EngineEvent, GameState } from "../engine/state";
+import type { EngineCtx, EngineEvent, GameState, Prestige } from "../engine/state";
 
 export { type Command, type CommandError, dispatch } from "../engine/commands";
 export { TICK } from "../engine/constants";
@@ -30,9 +30,12 @@ export {
 } from "../engine/state";
 export { tick } from "../engine/tick";
 
-/** Builds the injected engine context. The RNG streams live in (and advance) `state.rngState`. */
-export function createCtx(state: GameState, emit: (e: EngineEvent) => void): EngineCtx {
-  return { rng: createRng(state.rngState), emit };
+/**
+ * Builds the injected engine context. The RNG streams live in (and advance) `state.rngState`. The app's prestige
+ * object is passed through so the ending, fold and new-run commands can update it.
+ */
+export function createCtx(state: GameState, emit: (e: EngineEvent) => void, prestige: Prestige): EngineCtx {
+  return { rng: createRng(state.rngState), emit, prestige };
 }
 
 /**
