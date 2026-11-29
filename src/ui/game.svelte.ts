@@ -4,14 +4,15 @@ import {
   type CommandError,
   createCtx,
   createInitialState,
-  decodeExport,
+  createPrestige,
+  type EngineCtx,
   type EngineEvent,
-  encodeExport,
   dispatch as engineDispatch,
   tick as engineTick,
   err,
+  exportSave,
   type GameState,
-  INITIAL_PRESTIGE,
+  importSave,
   ok,
   type Prestige,
   type Result,
@@ -69,14 +70,14 @@ function prefersReducedMotion(): boolean {
 }
 
 class GameStore {
-  view = $state<GameView>(toView(createInitialState(0, INITIAL_PRESTIGE)));
+  view = $state<GameView>(toView(createInitialState(0, createPrestige())));
   status = $state<GameStatus>("loading");
   settings = $state<Settings>({ reduceMotion: false, numberFormat: "short" });
   activePanel = $state<PanelId>("desk");
   catchUpProgress = $state(0);
 
-  #state: GameState = createInitialState(0, INITIAL_PRESTIGE);
-  #prestige: Prestige = INITIAL_PRESTIGE;
+  #state: GameState = createInitialState(0, createPrestige());
+  #prestige: Prestige = createPrestige();
   #loop: Loop | undefined;
   #lastView = 0;
   #sinceSave = 0;
@@ -85,7 +86,13 @@ class GameStore {
   #isStarted = false;
   #cleanup: (() => void) | undefined;
 
-  readonly #ctx = createCtx(0, (event) => this.#onEvent(event));
+  #ctx: EngineCtx = createCtx(this.#state, (event) => this.#onEvent(event));
+
+  /** Replaces the run state and rebuilds the ctx so the RNG streams follow the new state. */
+  #setState(state: GameState): void {
+    this.#state = state;
+    this.#ctx = createCtx(state, (event) => this.#onEvent(event));
+  }
 
   get isSaveUnavailable(): boolean {
     return this.#saveFailed;
@@ -106,7 +113,7 @@ class GameStore {
     };
     this.#applyMotion();
 
-    this.#prestige = loadPrestige() ?? INITIAL_PRESTIGE;
+    this.#prestige = loadPrestige() ?? createPrestige();
     const saved = loadSave();
     if (!saved.ok) {
       if (saved.error.code === "storage-unavailable") {
@@ -115,11 +122,11 @@ class GameStore {
       } else {
         notify("fault", "The saved game could not be read, so a new run was started.");
       }
-      this.#state = createInitialState(newSeed(), this.#prestige);
+      this.#setState(createInitialState(newSeed(), this.#prestige));
     } else if (saved.value === undefined) {
-      this.#state = createInitialState(newSeed(), this.#prestige);
+      this.#setState(createInitialState(newSeed(), this.#prestige));
     } else {
-      this.#state = saved.value.state;
+      this.#setState(saved.value.state);
       setGlitchElapsed(this.#state.play.glitchElapsedMs);
     }
     this.#refreshView();
@@ -202,16 +209,16 @@ class GameStore {
 
   exportSave(): string {
     this.#state.play.glitchElapsedMs = getGlitchElapsed();
-    return encodeExport(this.#state, Date.now());
+    return exportSave(this.#state, Date.now());
   }
 
   importSave(text: string): Result<void, { readonly detail: string }> {
-    const decoded = decodeExport(text);
+    const decoded = importSave(text);
     if (!decoded.ok) {
       notify("fault", "That save could not be imported.");
-      return err({ detail: decoded.error.detail });
+      return err({ detail: decoded.error.detail ?? decoded.error.reason });
     }
-    this.#state = decoded.value.state;
+    this.#setState(decoded.value.state);
     setGlitchElapsed(this.#state.play.glitchElapsedMs);
     this.#refreshView();
     this.saveNow();
@@ -221,7 +228,7 @@ class GameStore {
 
   /** Reset run: keeps prestige. */
   resetRun(): void {
-    this.#state = createInitialState(newSeed(), this.#prestige);
+    this.#setState(createInitialState(newSeed(), this.#prestige));
     setGlitchElapsed(0);
     this.activePanel = "desk";
     this.#refreshView();
@@ -231,10 +238,10 @@ class GameStore {
 
   /** Wipe everything: save and prestige. */
   wipeAll(): void {
-    this.#prestige = INITIAL_PRESTIGE;
+    this.#prestige = createPrestige();
     const a = clearAll();
     const b = clearSave();
-    this.#state = createInitialState(newSeed(), this.#prestige);
+    this.#setState(createInitialState(newSeed(), this.#prestige));
     setGlitchElapsed(0);
     this.activePanel = "desk";
     this.#refreshView();

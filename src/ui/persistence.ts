@@ -5,8 +5,8 @@ import {
   type GameState,
   ok,
   type Prestige,
-  parsePrestigeJson,
-  parseSaveJson,
+  parsePrestige,
+  parseSave,
   type Result,
   type SaveFile,
   serializePrestige,
@@ -63,8 +63,10 @@ export function loadSave(): Result<SaveFile | undefined, StorageError> {
   if (raw.value === undefined) {
     return ok(undefined);
   }
-  const parsed = parseSaveJson(raw.value);
-  return parsed.ok ? ok(parsed.value) : err({ code: "invalid-save", detail: parsed.error.detail });
+  const parsed = parseSave(raw.value);
+  return parsed.ok
+    ? ok(parsed.value)
+    : err({ code: "invalid-save", detail: parsed.error.detail ?? parsed.error.reason });
 }
 
 export function writeSave(state: GameState, savedAt: number): Result<void, StorageError> {
@@ -73,7 +75,11 @@ export function writeSave(state: GameState, savedAt: number): Result<void, Stora
 
 export function loadPrestige(): Prestige | undefined {
   const raw = read(PRESTIGE_KEY);
-  return raw.ok && raw.value !== undefined ? parsePrestigeJson(raw.value) : undefined;
+  if (!raw.ok || raw.value === undefined) {
+    return undefined;
+  }
+  const parsed = parsePrestige(raw.value);
+  return parsed.ok ? parsed.value : undefined;
 }
 
 export function writePrestige(prestige: Prestige): Result<void, StorageError> {
