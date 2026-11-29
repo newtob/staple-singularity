@@ -41,10 +41,11 @@ test.describe("design tokens and fonts", () => {
   test("Jost is loaded and no font is requested from Google", async ({ game, page }) => {
     const fontRequests: string[] = [];
     page.on("request", (request) => {
-      if (
-        new URL(request.url()).hostname.endsWith("googleapis.com") ||
-        new URL(request.url()).hostname.endsWith("gstatic.com")
-      ) {
+      const { hostname } = new URL(request.url());
+      const isGoogleFontHost = ["googleapis.com", "gstatic.com"].some(
+        (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
+      );
+      if (isGoogleFontHost) {
         fontRequests.push(request.url());
       }
     });
