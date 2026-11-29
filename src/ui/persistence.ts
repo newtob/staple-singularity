@@ -79,7 +79,12 @@ export function loadPrestige(): Prestige | undefined {
     return undefined;
   }
   const parsed = parsePrestige(raw.value);
-  return parsed.ok ? parsed.value : undefined;
+  if (!parsed.ok) {
+    // Keep the unreadable blob: the next autosave replaces the prestige key with a fresh one.
+    write(`${PRESTIGE_KEY}:unreadable`, raw.value);
+    return undefined;
+  }
+  return parsed.value;
 }
 
 export function writePrestige(prestige: Prestige): Result<void, StorageError> {

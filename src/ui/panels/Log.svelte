@@ -7,7 +7,8 @@
 
   // Follow the newest line.
   $effect(() => {
-    void lines.length;
+    // The view keeps a fixed number of lines, so the length stops changing; follow the newest line's id instead.
+    void lines.at(-1)?.id;
     void tick().then(() => {
       if (scroller !== null) {
         scroller.scrollTop = scroller.scrollHeight;

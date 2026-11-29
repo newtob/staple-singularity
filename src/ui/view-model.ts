@@ -7,6 +7,7 @@ import {
   attritionChance,
   BELT_STRUCTURE_IDS,
   BELT_STRUCTURES,
+  BENCH_PRESS,
   type BeltStructureId,
   type BeltView,
   beltView,
@@ -287,7 +288,8 @@ export function buildModel(state: GameState, prestige: Prestige, history: Histor
       line: desk.line,
       benchCost: pressCost(state, "bench"),
       lineCost: pressCost(state, "line"),
-      isBenchUnlocked: state.milestones["ms-first-credit"] !== undefined || state.res.credits >= 5,
+      isBenchUnlocked:
+        state.milestones["ms-first-credit"] !== undefined || state.res.credits >= BENCH_PRESS.unlockCredits,
       isLineUnlocked: state.features["line-press"] === true,
       pressRate: pressRate(state),
       campaignLevel: desk.campaignLevel,

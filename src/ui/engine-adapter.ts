@@ -44,6 +44,7 @@ export function createCtx(state: GameState, emit: (e: EngineEvent) => void, pres
 
 export {
   BELT_STRUCTURES,
+  BENCH_PRESS,
   CELL_CAPACITY,
   ENTROPY_MAX,
   FOLD_PERKS,

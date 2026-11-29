@@ -105,7 +105,7 @@ function prefersReducedMotion(): boolean {
 }
 
 class GameStore {
-  view = $state<GameView>(toView(createInitialState(0, createPrestige()), "short"));
+  view = $state.raw<GameView>(toView(createInitialState(0, createPrestige()), "short"));
   /** Panel data, replaced wholesale ten times a second (never mutated, so it is held raw). */
   model = $state.raw<PanelModel>(buildModel(createInitialState(0, createPrestige()), createPrestige(), EMPTY_HISTORY));
   /** Upgrade ids the player has already looked at (drives the "NEW" badge; not reactive). */
@@ -126,6 +126,8 @@ class GameStore {
   #sinceSave = 0;
   #hiddenAt: number | undefined;
   #isCatchingUp = false;
+  /** Time away that arrived while a catch-up was already running; made up once that catch-up ends. */
+  #pendingAwaySeconds = 0;
   #isStarted = false;
   #cleanup: (() => void) | undefined;
 
@@ -209,7 +211,11 @@ class GameStore {
     };
 
     const awaySeconds = saved.ok && saved.value !== undefined ? (Date.now() - saved.value.savedAt) / 1000 : 0;
-    void this.#runCatchUp(awaySeconds).then(() => this.#loop?.start());
+    const loop = this.#loop;
+    void this.#runCatchUp(awaySeconds).then(() => {
+      // A teardown during catch-up must not bring the stopped loop back.
+      if (this.#isStarted && this.#loop === loop) loop.start();
+    });
     return () => this.#cleanup?.();
   }
 
@@ -318,7 +324,11 @@ class GameStore {
   }
 
   async #runCatchUp(awaySeconds: number): Promise<void> {
-    if (awaySeconds < 2 || this.#isCatchingUp) {
+    if (this.#isCatchingUp) {
+      this.#pendingAwaySeconds += Math.max(0, awaySeconds);
+      return;
+    }
+    if (awaySeconds < 2) {
       return;
     }
     this.#isCatchingUp = true;
@@ -343,6 +353,11 @@ class GameStore {
     const gained = (this.#state.res["staples"] ?? 0) - before;
     if (gained > 0) {
       notify("nominal", `While you were away: +${Math.floor(gained).toLocaleString("en-US")} staples`);
+    }
+    const pending = this.#pendingAwaySeconds;
+    this.#pendingAwaySeconds = 0;
+    if (pending >= 2 && this.#isStarted) {
+      await this.#runCatchUp(pending);
     }
   }
 
