@@ -134,8 +134,9 @@ test.describe("stage 2: the station", () => {
     await expect(page.getByTestId("stage-unlock")).toBeVisible();
     await game.dismissStageCard();
     await expect(page.getByTestId("app-root")).toHaveAttribute("data-stage", "3");
-    await expect(page.getByTestId("log")).toContainText("Human market closed");
     await game.openPanel("desk");
-    await expect(page.getByTestId("market-closed")).toBeVisible();
+    const alert = page.getByTestId("market-closed");
+    await expect(alert).toBeVisible();
+    await expect(alert).toContainText("Human market closed");
   });
 });

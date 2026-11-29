@@ -256,10 +256,6 @@ export function makeGame(page: Page, isMobile: boolean): Game {
 
   const freeze = async (): Promise<void> => {
     await installClock();
-    if (isMobile) {
-      // On a phone the "Save imported" toast covers the bottom bar, and a stopped clock would never remove it.
-      await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 15_000 });
-    }
     await page.clock.pauseAt(new Date(Date.now() + 1000));
     isFrozen = true;
   };
@@ -335,7 +331,9 @@ export const test = base.extend<Fixtures>({
       document.addEventListener("securitypolicyviolation", (event) => {
         const list = Reflect.get(window, "__cspViolations");
         if (Array.isArray(list)) {
-          list.push(`${event.violatedDirective} blocked ${event.blockedURI}`);
+          list.push(
+            `${event.violatedDirective} blocked ${event.blockedURI} (${event.sourceFile}:${event.lineNumber}) sample=${event.sample}`,
+          );
         }
       });
     });
