@@ -27,6 +27,13 @@
     class="flex max-h-36 min-h-16 flex-col gap-1 overflow-auto text-xs leading-relaxed"
   >
     {#each lines as line, i (line.id)}
+      {#if line.marker !== undefined}
+        <li class="flex items-center gap-2 pt-1 text-[0.625rem] tracking-wider uppercase" data-testid="log-marker">
+          <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
+          <span>{line.marker}</span>
+          <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
+        </li>
+      {/if}
       <li class="border-b border-dashed pb-1 last:border-0 {i === lines.length - 1 ? '' : 'text-muted-foreground'}">
         {line.text}
       </li>

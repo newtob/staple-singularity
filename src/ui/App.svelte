@@ -4,17 +4,27 @@
   import { Toaster } from "$lib/components/ui/sonner";
   import { game } from "$lib/game.svelte";
   import { glitch, glitchStageChanged, type Stage } from "$lib/glitch";
+  import LastFastening from "$lib/panels/LastFastening.svelte";
   import Log from "$lib/panels/Log.svelte";
+  import Observatory from "$lib/panels/Observatory.svelte";
   import Settings from "$lib/panels/Settings.svelte";
+  import StageUnlock from "$lib/panels/StageUnlock.svelte";
   import AboutDialog from "$lib/shell/AboutDialog.svelte";
   import Backdrop from "$lib/shell/Backdrop.svelte";
   import BottomNav from "$lib/shell/BottomNav.svelte";
   import Header from "$lib/shell/Header.svelte";
   import { notify } from "$lib/shell/notify";
   import PanelView from "$lib/shell/PanelView.svelte";
+  import { isUnlocked, PANELS } from "$lib/shell/panels";
   import Sidebar from "$lib/shell/Sidebar.svelte";
 
   const stage = $derived<Stage>(game.view.stage);
+
+  /** A locked panel (for example after importing an earlier save) falls back to the Desk. */
+  const panelId = $derived.by(() => {
+    const def = PANELS.find((p) => p.id === game.activePanel);
+    return def !== undefined && isUnlocked(def, stage) ? def.id : "desk";
+  });
 
   const ADVISORY = "A momentary irregularity was noted. Please disregard.";
 
@@ -67,7 +77,11 @@
           <Skeleton class="h-3 w-2/3" />
         </div>
       {:else}
-        <PanelView id={game.activePanel} />
+        {#if game.view.phase === "epilogue"}
+          <Observatory />
+        {:else}
+          <PanelView id={panelId} />
+        {/if}
       {/if}
       <Log />
     </main>
@@ -75,6 +89,8 @@
   </div>
 </div>
 
+<StageUnlock />
+<LastFastening />
 <Settings />
 <AboutDialog />
 <Toaster position="bottom-right" duration={5500} theme={stage === 2 || stage === 3 ? "dark" : "light"} />

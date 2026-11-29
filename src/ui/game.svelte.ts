@@ -13,7 +13,10 @@ import {
   exportSave,
   type GameState,
   importSave,
+  type MessageId,
+  messageTone,
   ok,
+  type Phase,
   type Prestige,
   type Result,
   renderLogEntry,
@@ -33,12 +36,23 @@ import {
 } from "./persistence";
 import { notify } from "./shell/notify";
 import { type PanelId, stageOf } from "./shell/panels";
+import { buildModel, EMPTY_HISTORY, type History, type PanelModel, pushSample } from "./view-model";
 
 const VIEW_INTERVAL_MS = 100;
 const AUTOSAVE_GAME_SECONDS = 25;
 const LOG_LINES_SHOWN = 100;
+/** Log events that also earn a toast (Board memos, a loosened region, the closed loop). */
+const TOAST_MESSAGES: ReadonlySet<MessageId> = new Set<MessageId>([
+  "msg-review-hit",
+  "msg-review-miss",
+  "msg-unravel",
+  "msg-ending-loop",
+]);
+const HISTORY_SAMPLE_SECONDS = 2;
+const HISTORY_POINTS = 90;
 
-export type LogLine = { readonly id: number; readonly text: string };
+/** `marker` is set on phase-entry lines, which the Log draws under a "Stage N begins" divider. */
+export type LogLine = { readonly id: number; readonly text: string; readonly marker: string | undefined };
 
 export type GameView = {
   readonly phase: GameState["phase"];
@@ -54,14 +68,35 @@ function newSeed(): number {
   return Math.floor(Math.random() * 0x7fffffff);
 }
 
-function toView(state: GameState): GameView {
+function markerOf(message: string): string | undefined {
+  if (!message.startsWith("phase-")) {
+    return undefined;
+  }
+  const phase = message.slice("phase-".length);
+  switch (phase) {
+    case "station":
+      return "Stage 2 begins";
+    case "belt":
+      return "Stage 3 begins";
+    case "beyond":
+      return "Stage 4 begins";
+    case "epilogue":
+      return "Epilogue begins";
+    default:
+      return undefined;
+  }
+}
+
+function toView(state: GameState, form: Settings["numberFormat"]): GameView {
   const start = Math.max(0, state.log.length - LOG_LINES_SHOWN);
   return {
     phase: state.phase,
     stage: stageOf(state.phase),
     t: state.t,
     staples: state.res["staples"] ?? 0,
-    log: state.log.slice(start).map((entry, i) => ({ id: start + i, text: renderLogEntry(entry) })),
+    log: state.log
+      .slice(start)
+      .map((entry, i) => ({ id: start + i, text: renderLogEntry(entry, form), marker: markerOf(entry.message) })),
   };
 }
 
@@ -70,7 +105,13 @@ function prefersReducedMotion(): boolean {
 }
 
 class GameStore {
-  view = $state<GameView>(toView(createInitialState(0, createPrestige())));
+  view = $state<GameView>(toView(createInitialState(0, createPrestige()), "short"));
+  /** Panel data, replaced wholesale ten times a second (never mutated, so it is held raw). */
+  model = $state.raw<PanelModel>(buildModel(createInitialState(0, createPrestige()), createPrestige(), EMPTY_HISTORY));
+  /** Upgrade ids the player has already looked at (drives the "NEW" badge; not reactive). */
+  seenUpgrades = new Set<string>();
+  /** The phase whose stage-unlock card is waiting to be read, if any. */
+  stageCard = $state<Phase | undefined>(undefined);
   status = $state<GameStatus>("loading");
   settings = $state<Settings>({ reduceMotion: false, numberFormat: "short" });
   activePanel = $state<PanelId>("desk");
@@ -80,6 +121,8 @@ class GameStore {
   #prestige: Prestige = createPrestige();
   #loop: Loop | undefined;
   #lastView = 0;
+  #history: History = EMPTY_HISTORY;
+  #lastSampleT = 0;
   #sinceSave = 0;
   #hiddenAt: number | undefined;
   #isCatchingUp = false;
@@ -304,13 +347,39 @@ class GameStore {
   }
 
   #onEvent(event: EngineEvent): void {
-    if (event.kind === "phase") {
-      notify("nominal", `Stage ${stageOf(event.to)} begins.`);
+    if (event.kind === "log" && TOAST_MESSAGES.has(event.message) && !this.#isCatchingUp) {
+      notify(messageTone(event.message), renderLogEntry(event, this.settings.numberFormat));
+    }
+    if (event.kind === "phase" && event.to !== "desk" && event.to !== "epilogue") {
+      this.stageCard = event.to;
     }
   }
 
+  dismissStageCard(): void {
+    this.stageCard = undefined;
+  }
+
+  /** Samples the chart series every couple of game seconds; a clock that went backwards means a new run. */
+  #sampleHistory(model: PanelModel): History {
+    const t = this.#state.t;
+    if (t < this.#lastSampleT) {
+      this.#history = EMPTY_HISTORY;
+    }
+    if (t < this.#lastSampleT || t - this.#lastSampleT >= HISTORY_SAMPLE_SECONDS || this.#history.strip.length === 0) {
+      this.#lastSampleT = t;
+      this.#history = {
+        strip: pushSample(this.#history.strip, model.market.stripPrice, HISTORY_POINTS),
+        supply: pushSample(this.#history.supply, model.belt.power.supply, HISTORY_POINTS),
+        demand: pushSample(this.#history.demand, model.belt.power.demand, HISTORY_POINTS),
+      };
+    }
+    return this.#history;
+  }
+
   #refreshView(): void {
-    this.view = toView(this.#state);
+    this.view = toView(this.#state, this.settings.numberFormat);
+    const model = buildModel(this.#state, this.#prestige, this.#history);
+    this.model = { ...model, history: this.#sampleHistory(model) };
     if (this.status === "loading") {
       this.status = "ready";
     }

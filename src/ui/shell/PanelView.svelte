@@ -1,12 +1,43 @@
 <script lang="ts">
-  import { PANELS, type PanelId } from "./panels";
+  import Automation from "$lib/panels/Automation.svelte";
+  import Belt from "$lib/panels/Belt.svelte";
+  import Board from "$lib/panels/Board.svelte";
+  import Compute from "$lib/panels/Compute.svelte";
+  import Cosmos from "$lib/panels/Cosmos.svelte";
+  import Desk from "$lib/panels/Desk.svelte";
+  import Forecast from "$lib/panels/Forecast.svelte";
+  import Market from "$lib/panels/Market.svelte";
+  import Orders from "$lib/panels/Orders.svelte";
+  import Power from "$lib/panels/Power.svelte";
+  import Research from "$lib/panels/Research.svelte";
+  import Supply from "$lib/panels/Supply.svelte";
+  import type { PanelId } from "./panels";
 
   let { id }: { id: PanelId } = $props();
-  const label = $derived(PANELS.find((p) => p.id === id)?.label ?? id);
 </script>
 
-<!-- T10 replaces this placeholder with the real panel components (Desk.svelte, Market.svelte, ...). -->
-<section class="panel-card flex flex-col gap-2 p-4" data-testid={`panel-${id}`}>
-  <h2 class="card-t">{label}</h2>
-  <p class="text-xs text-muted-foreground">This panel is being commissioned.</p>
-</section>
+{#if id === "desk"}
+  <Desk />
+{:else if id === "market"}
+  <Market />
+{:else if id === "orders"}
+  <Orders />
+{:else if id === "automation"}
+  <Automation />
+{:else if id === "compute"}
+  <Compute />
+{:else if id === "forecast"}
+  <Forecast />
+{:else if id === "board"}
+  <Board />
+{:else if id === "research"}
+  <Research />
+{:else if id === "supply"}
+  <Supply />
+{:else if id === "belt"}
+  <Belt />
+{:else if id === "power"}
+  <Power />
+{:else if id === "cosmos"}
+  <Cosmos />
+{/if}

@@ -2,8 +2,12 @@
  * The only module in `src/ui/` that talks to `src/engine/`. Everything the UI needs from the engine is re-exported
  * (or thinly wrapped) here.
  */
+
+import { MESSAGES } from "../engine/content/messages";
+import type { MessageId } from "../engine/content/types";
 import { createRng } from "../engine/rng";
 import type { EngineCtx, EngineEvent, GameState, Prestige } from "../engine/state";
+import { formatNumber, type NumberForm } from "./format/numbers";
 
 export { type Command, type CommandError, dispatch } from "../engine/commands";
 export { TICK } from "../engine/constants";
@@ -38,19 +42,97 @@ export function createCtx(state: GameState, emit: (e: EngineEvent) => void, pres
   return { rng: createRng(state.rngState), emit, prestige };
 }
 
-/**
- * Renders a log entry for display. The engine has no message catalogue yet (content/messages.ts), so this shows the
- * message id with its params until one exists.
- */
-export function renderLogEntry(entry: {
-  readonly message: string;
-  readonly params?: Readonly<Record<string, string | number>> | undefined;
-}): string {
-  if (entry.params === undefined) {
-    return entry.message;
+export {
+  BELT_STRUCTURES,
+  CELL_CAPACITY,
+  ENTROPY_MAX,
+  FOLD_PERKS,
+  FORECAST_BUCKETS,
+  FORECAST_MIN_COMMIT,
+  REP_GATE,
+  SUPPLIER_COSTS,
+  SUPPLIER_LOT_FACTOR,
+  SUPPLIER_SUPPLY_FACTOR,
+} from "../engine/constants";
+export { FOLD_PERK_TEXT } from "../engine/content/folds";
+export { canAfford, evaluate, isOwnedOut, upgradeCost } from "../engine/content/interpret";
+export { LABELS, type LabelId } from "../engine/content/labels";
+export { MANDATES } from "../engine/content/mandates";
+export { MESSAGES } from "../engine/content/messages";
+export {
+  BELT_STRUCTURE_IDS,
+  type BeltStructureId,
+  type Cost,
+  type CostKey,
+  FOLD_PERK_IDS,
+  type FoldPerkId,
+  type MessageId,
+  type Upgrade,
+  type UpgradeCategory,
+  type UpgradeId,
+} from "../engine/content/types";
+export { ALL_UPGRADES, UPGRADE_BY_ID, UPGRADES } from "../engine/content/upgrades";
+export { structureCost } from "../engine/systems/belt";
+export { campaignCost } from "../engine/systems/campaigns";
+export { cycleCap, cycleRate } from "../engine/systems/compute";
+export { bucketCuts } from "../engine/systems/forecast";
+export { stripLot, stripPrice } from "../engine/systems/market";
+export { foldPerkCost } from "../engine/systems/prestige";
+export { pressCost, pressRate } from "../engine/systems/production";
+export {
+  type BeltView,
+  beltView,
+  type CosmosView,
+  cosmosView,
+  type ObservatoryView,
+  observatoryView,
+  type RegionView,
+  type SectorView,
+} from "../engine/views";
+
+const MESSAGE_TEXT: ReadonlyMap<MessageId, string> = new Map(MESSAGES.map((m) => [m.id, m.text]));
+
+/** The tone of a message (nominal, advisory, caution or fault). */
+export function messageTone(id: MessageId): "nominal" | "advisory" | "caution" | "fault" {
+  return MESSAGES.find((m) => m.id === id)?.tone ?? "nominal";
+}
+
+/** The catalogue text for a message id (placeholders untouched). Falls back to the id itself. */
+export function messageText(id: MessageId): string {
+  return MESSAGE_TEXT.get(id) ?? id;
+}
+
+const STRUCTURE_NAMES: Readonly<Record<string, string>> = {
+  survey: "Survey Craft",
+  rig: "Rig",
+  driver: "Mass Driver",
+  foundry: "Foundry",
+  collector: "Collector",
+  cell: "Cell",
+};
+
+function formatParam(value: string | number, form: NumberForm): string {
+  if (typeof value === "string") {
+    return STRUCTURE_NAMES[value] ?? value;
   }
-  const params = Object.entries(entry.params)
-    .map(([k, v]) => `${k}=${v}`)
-    .join(", ");
-  return `${entry.message} (${params})`;
+  return formatNumber(value, form, { decimals: Number.isInteger(value) ? 0 : 1 });
+}
+
+/** Renders a log entry for display: the catalogue text with `{param}` placeholders filled in. */
+export function renderLogEntry(
+  entry: {
+    readonly message: MessageId;
+    readonly params?: Readonly<Record<string, string | number>> | undefined;
+  },
+  form: NumberForm = "short",
+): string {
+  const text = messageText(entry.message);
+  const { params } = entry;
+  if (params === undefined) {
+    return text;
+  }
+  return text.replace(/\{(\w+)\}/g, (whole, key: string) => {
+    const value = params[key];
+    return value === undefined ? whole : formatParam(value, form);
+  });
 }
