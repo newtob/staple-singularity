@@ -81,6 +81,20 @@ export const CAMPAIGN_BASE_COST = 100;
 export const CAMPAIGN_COST_GROWTH = 2;
 
 export const REP_GATE = 100;
+/** Credits the Buy AI Agent purchase costs. It ends stage 1. */
+export const AI_AGENT_COST = 50;
+
+// ---- Stage 1 soft-lock rescue (01-game-design.md section 3.6) ----
+/** Strip or staples below this are topped up. */
+export const RESCUE_THRESHOLD = 100;
+/** Units per second granted while below the threshold. */
+export const RESCUE_RATE = 10;
+
+// ---- Tab badges (01-game-design.md section 10.1) ----
+/** `desk.stripSamples` keeps this many once-per-second strip readings. */
+export const STRIP_SAMPLE_COUNT = 11;
+/** The Market badge shows when strip is projected to run out within this many seconds. */
+export const STRIP_RUNOUT_WARN = 60;
 
 // ---- Stage 2: station ----
 export const CYCLE_RATE = 5;

@@ -16,6 +16,7 @@ import { ordersSystem } from "./systems/orders";
 import { powerSystem } from "./systems/power";
 import { prestigeSystem } from "./systems/prestige";
 import { productionSystem } from "./systems/production";
+import { rescueSystem } from "./systems/rescue";
 import { researchSystem } from "./systems/research";
 import { supplySystem } from "./systems/supply";
 
@@ -31,6 +32,7 @@ export function tick(state: GameState, dt: number, ctx: EngineCtx): void {
     marketSystem(state, dt, ctx);
     ordersSystem(state, dt, ctx);
     campaignsSystem(state, dt, ctx);
+    rescueSystem(state, dt, ctx);
   }
 
   // 2. Stage 2 systems. Compute, forecast, research and supply keep running in later stages (cycles and insight carry

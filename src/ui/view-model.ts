@@ -31,12 +31,16 @@ import {
   isOwnedOut,
   type ObservatoryView,
   observatoryView,
+  type PanelBadges,
   type Phase,
   type Prestige,
+  panelBadges,
   pressCost,
   pressRate,
   REP_GATE,
+  type StageObjective,
   SUPPLIER_COSTS,
+  stageObjective,
   stripLot,
   stripPrice,
   structureCost,
@@ -180,6 +184,10 @@ export type PanelModel = {
   readonly observatory: ObservatoryView;
   readonly prestige: { readonly folds: number; readonly runs: number; readonly perks: readonly PerkRow[] };
   readonly history: History;
+  /** Tab badge counts, derived from the engine state. Hidden at 0. */
+  readonly badges: PanelBadges;
+  /** The stage objective bar for stages 1 and 2. Undefined from stage 3 on. */
+  readonly objective: StageObjective | undefined;
 };
 
 const COST_KEYS: readonly CostKey[] = ["credits", "cycles", "insight", "confidence", "staples"];
@@ -361,6 +369,8 @@ export function buildModel(state: GameState, prestige: Prestige, history: Histor
     observatory: observatoryView(state, prestige),
     prestige: { folds: prestige.folds, runs: prestige.runs, perks: perkRows(prestige) },
     history,
+    badges: panelBadges(state),
+    objective: stageObjective(state),
   };
 }
 

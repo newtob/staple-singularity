@@ -86,10 +86,15 @@ export {
   beltView,
   type CosmosView,
   cosmosView,
+  type ObjectiveStep,
   type ObservatoryView,
   observatoryView,
+  type PanelBadges,
+  panelBadges,
   type RegionView,
   type SectorView,
+  type StageObjective,
+  stageObjective,
 } from "../engine/views";
 
 const MESSAGE_TEXT: ReadonlyMap<MessageId, string> = new Map(MESSAGES.map((m) => [m.id, m.text]));

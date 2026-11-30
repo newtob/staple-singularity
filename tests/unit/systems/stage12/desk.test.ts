@@ -45,6 +45,7 @@ describe("press and production", () => {
 
   it("automation is limited by strip", () => {
     const e = setup();
+    e.state.phase = "station"; // the desk-only rescue would top strip up
     e.state.desk.bench = 10;
     e.state.res.strip = 0.5;
     tick(e.state, 0.1, e.ctx);
@@ -309,6 +310,7 @@ describe("filling and expiry", () => {
 
   it("dispatch clerk fills oldest deadline first while staples last", () => {
     const e = withOrder();
+    e.state.phase = "station"; // the desk-only rescue would top staples up
     e.state.desk.nextOrderIn = 1e9;
     e.state.features["dispatch-clerk"] = true;
     e.state.desk.orders.push({

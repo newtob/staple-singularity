@@ -1,5 +1,5 @@
 /** Named PRNG streams: drawing from one never shifts another (03-architecture.md §8). */
-export const STREAM_NAMES = ["orders", "market", "forecast", "belt", "cosmos"] as const;
+export const STREAM_NAMES = ["orders", "market", "forecast", "belt", "cosmos", "messages"] as const;
 export type StreamName = (typeof STREAM_NAMES)[number];
 
 /** One int32 mulberry32 state per stream. Plain data, so it serialises as-is. */
@@ -32,7 +32,7 @@ function mix32(x: number): number {
 /** Derives an independent starting state for every stream from one seed. */
 export function seedStreams(seed: number): RngState {
   const base = mix32(seed | 0);
-  const state: RngState = { orders: 0, market: 0, forecast: 0, belt: 0, cosmos: 0 };
+  const state: RngState = { orders: 0, market: 0, forecast: 0, belt: 0, cosmos: 0, messages: 0 };
   STREAM_NAMES.forEach((name, index) => {
     state[name] = mix32(base + Math.imul(index + 1, 0x9e3779b9));
   });

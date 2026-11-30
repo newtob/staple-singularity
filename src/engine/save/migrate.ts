@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { err, ok, type Result } from "../result";
+import { seedStreams } from "../rng";
 import { SAVE_VERSION } from "./schema";
 
 export type SaveErrorReason = "malformed" | "prefix" | "schema" | "future";
@@ -24,9 +25,37 @@ function migrateV0(raw: unknown): Result<unknown, SaveError> {
   });
 }
 
+const V1Schema = z.looseObject({
+  version: z.literal(1),
+  state: z.looseObject({
+    seed: z.number(),
+    rngState: z.looseObject({}),
+    desk: z.looseObject({}),
+  }),
+});
+
+/** Version 2 adds the soft-lock rescue flags, the strip samples and the `messages` RNG stream. */
+function migrateV1(raw: unknown): Result<unknown, SaveError> {
+  const parsed = V1Schema.safeParse(raw);
+  if (!parsed.success) return err({ reason: "schema", detail: parsed.error.message });
+  const file = parsed.data;
+  const { state } = file;
+  return ok({
+    ...file,
+    version: 2,
+    state: {
+      ...state,
+      version: 2,
+      rngState: { ...state.rngState, messages: seedStreams(state.seed).messages },
+      desk: { ...state.desk, rescue: { strip: false, staples: false }, stripSamples: [] },
+    },
+  });
+}
+
 /** One entry per historical version: takes a version-N save and returns a version-N+1 save. */
 export const MIGRATIONS: Readonly<Record<number, (raw: unknown) => Result<unknown, SaveError>>> = {
   0: migrateV0,
+  1: migrateV1,
 };
 
 /** Upgrades raw save data to `SAVE_VERSION`. The result still needs `SaveFileSchema` validation. */

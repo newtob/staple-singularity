@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { type Command, dispatch } from "../../src/engine/commands";
-import { TICK } from "../../src/engine/constants";
+import { REP_GATE, TICK } from "../../src/engine/constants";
 import { createRng } from "../../src/engine/rng";
 import { importSave } from "../../src/engine/save/serialize";
 import { createPrestige, type EngineCtx, type GameState } from "../../src/engine/state";
@@ -40,13 +40,16 @@ describe("e2e fixtures", () => {
     for (const [name, phase] of Object.entries(phases)) expect(load(name).state.phase, name).toBe(phase);
   });
 
-  it("desk-rep99: filling one order opens stage 2", () => {
+  it("desk-rep99: filling one order opens the gate and buying the AI Agent opens stage 2", () => {
     const e = load("desk-rep99");
     expect(e.state.res.reputation).toBe(99);
     const order = e.state.desk.orders.find((o) => o.qty <= e.state.res.staples);
     expect(order).toBeDefined();
     expect(send(e, { kind: "fillOrder", orderId: order?.id ?? -1 })).toBe(true);
     run(e, 0.2);
+    expect(e.state.res.reputation).toBeGreaterThanOrEqual(REP_GATE);
+    expect(e.state.phase).toBe("desk");
+    expect(send(e, { kind: "buyAiAgent" })).toBe(true);
     expect(e.state.phase).toBe("station");
   });
 

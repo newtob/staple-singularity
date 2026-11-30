@@ -60,6 +60,24 @@ describe("schemas", () => {
   });
 });
 
+describe("message variants and the refinement messages", () => {
+  const placeholders = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? "").sort();
+
+  it("gives every variant exactly the placeholders of its message text", () => {
+    for (const m of MESSAGES) {
+      for (const variant of m.variants ?? []) expect(placeholders(variant), m.id).toEqual(placeholders(m.text));
+    }
+  });
+
+  it("has the new refinement messages, with the exact rescue lines and TINE as speaker", () => {
+    const find = (id: string) => MESSAGES.find((m) => m.id === id);
+    expect(find("msg-rescue-strip")?.text).toBe("Steel strip sweeping producing results");
+    expect(find("msg-rescue-staples")?.text).toBe("sweeping is fun, more staples found");
+    expect(find("msg-ai-agent-bought")?.speaker).toBe("agent");
+    expect(find("msg-objective-station")?.speaker).toBe("agent");
+  });
+});
+
 describe("ids and references", () => {
   it("keeps ids unique and the id lists equal to the tables", () => {
     expect(new Set(ids(ALL_UPGRADES)).size).toBe(ALL_UPGRADES.length);

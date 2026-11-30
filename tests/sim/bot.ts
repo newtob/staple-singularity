@@ -27,12 +27,14 @@
  */
 import { type Command, dispatch } from "../../src/engine/commands";
 import {
+  AI_AGENT_COST,
   BELT_STRUCTURES,
   CAMPAIGN_BASE_COST,
   CAMPAIGN_COST_GROWTH,
   CELL_CAPACITY,
   POWER_WAVE_AMPLITUDE,
   POWER_WAVE_BASE,
+  REP_GATE,
   SUPPLIER_COSTS,
   TICK,
 } from "../../src/engine/constants";
@@ -266,6 +268,10 @@ function acquireSuppliers(bot: Bot): void {
 
 function deskDecisions(bot: Bot): void {
   const { state } = bot;
+  // The AI Agent ends stage 1: buy it the moment the reputation gate is open and it is affordable.
+  if (state.phase === "desk" && state.res.reputation >= REP_GATE && state.res.credits >= AI_AGENT_COST) {
+    if (send(bot, { kind: "buyAiAgent" })) return;
+  }
   setPrice(bot);
   buyStrip(bot);
   const saving = buyPresses(bot);

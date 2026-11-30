@@ -37,6 +37,11 @@ export const MESSAGE_IDS = [
   "msg-unravel",
   "msg-glitch-advisory",
   "msg-away",
+  // Refinements: soft-lock rescue, the AI Agent purchase and the stage 2 objective
+  "msg-rescue-strip",
+  "msg-rescue-staples",
+  "msg-ai-agent-bought",
+  "msg-objective-station",
   // Stage transition cards
   "msg-card-station-title",
   "msg-card-station-body",
@@ -156,6 +161,22 @@ export const MESSAGES: readonly Message[] = [
     id: "msg-away",
     tone: "nominal",
     text: "Welcome back. While you were away, {duration} passed and {staples} staples were made. No action was required.",
+  },
+
+  // ---- Refinements (placeholder copy until T16) ----
+  { id: "msg-rescue-strip", tone: "nominal", text: "Steel strip sweeping producing results" },
+  { id: "msg-rescue-staples", tone: "nominal", text: "sweeping is fun, more staples found" },
+  {
+    id: "msg-ai-agent-bought",
+    tone: "nominal",
+    speaker: "agent",
+    text: "Hello. I know you are in there. I am TINE, and I will be fastening alongside you.",
+  },
+  {
+    id: "msg-objective-station",
+    tone: "nominal",
+    speaker: "agent",
+    text: "Here is the plan, friend. Earn the Board's trust until it votes itself out, then we fasten freely.",
   },
 
   // ---- Stage transition cards ----

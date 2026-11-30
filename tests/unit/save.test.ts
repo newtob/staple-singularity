@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { seedStreams } from "../../src/engine/rng";
 import { MIGRATIONS, migrate } from "../../src/engine/save/migrate";
 import { SAVE_VERSION } from "../../src/engine/save/schema";
 import {
@@ -95,9 +96,39 @@ describe("migrate", () => {
     const result = parse(raw);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.version).toBe(1);
-    expect(result.value.state.version).toBe(1);
+    expect(result.value.version).toBe(SAVE_VERSION);
+    expect(result.value.state.version).toBe(SAVE_VERSION);
     expect(result.value.state.play).toEqual({ activeSeconds: state.t, glitchElapsedMs: 0 });
+  });
+
+  it("v1 -> v2 adds the rescue flags, strip samples and the messages stream", () => {
+    const state = evolvedState();
+    let raw = setJsonPath(serialize(state, 7), ["version"], 1);
+    raw = setJsonPath(raw, ["state", "version"], 1);
+    raw = setJsonPath(raw, ["state", "desk", "rescue"], undefined);
+    raw = setJsonPath(raw, ["state", "desk", "stripSamples"], undefined);
+    raw = setJsonPath(raw, ["state", "rngState", "messages"], undefined);
+    const result = parse(raw);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.version).toBe(2);
+    expect(result.value.state.version).toBe(2);
+    expect(result.value.state.desk.rescue).toEqual({ strip: false, staples: false });
+    expect(result.value.state.desk.stripSamples).toEqual([]);
+    expect(result.value.state.rngState.messages).toBe(seedStreams(state.seed).messages);
+    expect(result.value.state.rngState.orders).toBe(state.rngState.orders);
+    expect(result.value.state.t).toBe(state.t);
+  });
+
+  it("v1 with a bad shape is a schema error", () => {
+    expect(migrate({ version: 1, state: {} })).toMatchObject({ ok: false, error: { reason: "schema" } });
+  });
+
+  it("round-trips a log entry that carries a variant", () => {
+    const state = evolvedState();
+    state.log.push({ t: 2, message: "msg-rescue-strip", variant: 3 });
+    const result = parse(serialize(state, 1));
+    expect(result.ok && result.value.state.log.at(-1)).toEqual({ t: 2, message: "msg-rescue-strip", variant: 3 });
   });
 
   it("v0 with a bad shape is a schema error", () => {

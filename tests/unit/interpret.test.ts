@@ -66,7 +66,7 @@ describe("evaluate", () => {
 
   it("never throws on random states and conditions", () => {
     const { state } = makeEngine();
-    const rng = createRng({ orders: 1, market: 2, forecast: 3, belt: 4, cosmos: 5 });
+    const rng = createRng({ orders: 1, market: 2, forecast: 3, belt: 4, cosmos: 5, messages: 6 });
     for (let i = 0; i < 1000; i++) {
       for (const key of RESOURCE_IDS)
         state.res[key] = rng.chance("orders", 0.1) ? Number.NaN : rng.range("orders", -1e6, 1e12);
