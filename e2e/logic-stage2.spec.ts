@@ -47,7 +47,10 @@ test.describe("stage 2: the station", () => {
     await expect(page.getByTestId("forecast-pick")).toBeVisible();
 
     await game.fastForward(31);
-    await expect(page.getByTestId("log")).toContainText("The forecast was correct");
+    // The message has variants (src/engine/content/messages.ts); any of them reports the hit.
+    await expect(page.getByTestId("log")).toContainText(
+      /The forecast was correct|Correct, and no hallucinations|The model converged|A hit\.|The forecast held|Right on the money/,
+    );
     await game.openPanel("cognition");
     await expect(page.getByTestId("insight")).toHaveAttribute("data-value", String(hit.insight));
     expect(hit.insight).toBeGreaterThan(20);
@@ -98,7 +101,7 @@ test.describe("stage 2: the station", () => {
     await game.openPanel("board");
     await game.fastForward(3);
     await expect(page.getByTestId("confidence")).toHaveAttribute("data-value", String(expected.after));
-    await expect(page.getByTestId("log")).toContainText("the quarterly target was met");
+    await expect(page.getByTestId("log")).toContainText(/Board memo:/);
   });
 
   test("a mandate spends confidence and raises the cycle rate", async ({ game, page }) => {

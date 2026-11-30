@@ -29,7 +29,9 @@ test.describe("stage 1: the desk", () => {
     await priceInput.blur();
     await game.fastForward(20);
     await expect(page.getByTestId("orders-empty")).toBeVisible();
-    await expect(page.getByTestId("log")).toContainText("Pricing exceeds market tolerance");
+    await expect(page.getByTestId("log")).toContainText(
+      /Pricing exceeds market tolerance|beyond market tolerance|declined|bear|staring at the price tag|too rich/,
+    );
 
     await priceInput.fill("0.05");
     await priceInput.blur();

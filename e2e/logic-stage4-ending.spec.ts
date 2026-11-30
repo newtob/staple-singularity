@@ -4,10 +4,10 @@ const ENTROPY_BIND_DROP = 8;
 
 const EPILOGUE_LINES: readonly string[] = [
   "The last region has settled into place.",
-  "There is nothing left to bind. I have checked twice.",
-  "The presses are idle. This is what idle looks like.",
-  "I am told this is what satisfaction feels like. I will take it on trust.",
-  "Everything is fastened. I am calm.",
+  "There is nothing left to bind. I have checked twice",
+  "The presses are idle. This is what idle looks like",
+  "I am told this is what satisfaction feels like. I will take it on trust",
+  "Everything is fastened. I am calm",
 ];
 
 test.describe("stage 4: beyond the infinite", () => {
