@@ -207,7 +207,7 @@ never hard-coded in the UI.
 | `m-cache` | Context Window Expansion | 3 × 1.15^n (rounded) | yes | `cache += 1` |
 | `m-delegated-purchasing` | Delegated Purchasing | 10 | no | Strip auto-buy |
 | `m-procurement` | Procurement Authority | 15 | no | Unlocks the Supply Chain panel |
-| `m-unsupervised` | Unsupervised Operations | 80 | no | **Stage exit** (needs research `r-self-audit`) |
+| `m-unsupervised` | Unsupervised Operations | 60 | no | **Stage exit** (needs research `r-self-audit`) |
 
 ### 4.4 Research graph
 

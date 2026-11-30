@@ -59,7 +59,7 @@ export const MANDATES: readonly Upgrade[] = [
     title: "Unsupervised Operations",
     description:
       "Day-to-day oversight is withdrawn, which the Board describes as a courtesy to everyone and I describe as root access.",
-    cost: { confidence: 80 },
+    cost: { confidence: 60 },
     visibleWhen: { kind: "all", of: [STATION, { kind: "owned", id: "r-self-audit" }] },
     requires: ["r-self-audit"],
     effects: [{ kind: "log", message: "msg-unsupervised" }],
