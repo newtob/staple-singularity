@@ -17,7 +17,7 @@
   });
 </script>
 
-<section class="panel-card flex min-h-0 flex-col gap-2 p-3">
+<section class="panel-card mt-auto flex shrink-0 flex-col gap-2 p-3" data-testid="log-card">
   <h2 class="card-t">Log</h2>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex: a scrollable region must be keyboard-focusable (axe) -->
   <div
@@ -39,7 +39,7 @@
         </li>
       {/if}
       <li class="border-b border-dashed pb-1 last:border-0 {i === lines.length - 1 ? '' : 'text-muted-foreground'}">
-        {line.text}
+        {#if line.speaker === "agent"}<span class="font-semibold">TINE ›</span>{" "}{/if}{line.text}
       </li>
     {/each}
   </ol>

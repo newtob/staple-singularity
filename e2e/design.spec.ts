@@ -113,7 +113,7 @@ test.describe("the Eye and the mission clock", () => {
 
 test.describe("sidebar gates", () => {
   test("locked panels are aria-disabled with a lock icon, and open after the stage gate", async ({ game, page }) => {
-    await game.importSave("desk-rep99");
+    await game.importEdited("desk-rep99", { res: { credits: 500 } });
     // The desktop sidebar and the mobile bottom bar both carry Research; the sidebar also carries Compute.
     const locked = game.isMobile ? page.getByTestId("bottom-nav-research") : page.getByTestId("sidebar-compute");
     await expect(locked).toHaveAttribute("aria-disabled", "true");
@@ -121,6 +121,9 @@ test.describe("sidebar gates", () => {
 
     await game.openPanel("orders");
     await page.locator('[data-testid^="fill-"]:enabled').first().click();
+    // Reputation alone no longer opens stage 2: the player buys the AI Agent on the Desk.
+    await game.openPanel("desk");
+    await page.getByTestId("buy-ai-agent").click();
     await game.dismissStageCard();
     await expect(page.getByTestId("app-root")).toHaveAttribute("data-stage", "2");
     await expect(locked).not.toHaveAttribute("aria-disabled", "true");

@@ -3,6 +3,7 @@
  * (or thinly wrapped) here.
  */
 
+import { messageText as poolMessageText } from "../engine/content/message-text";
 import { MESSAGES } from "../engine/content/messages";
 import type { MessageId } from "../engine/content/types";
 import { createRng } from "../engine/rng";
@@ -97,16 +98,19 @@ export {
   stageObjective,
 } from "../engine/views";
 
-const MESSAGE_TEXT: ReadonlyMap<MessageId, string> = new Map(MESSAGES.map((m) => [m.id, m.text]));
-
 /** The tone of a message (nominal, advisory, caution or fault). */
 export function messageTone(id: MessageId): "nominal" | "advisory" | "caution" | "fault" {
   return MESSAGES.find((m) => m.id === id)?.tone ?? "nominal";
 }
 
-/** The catalogue text for a message id (placeholders untouched). Falls back to the id itself. */
-export function messageText(id: MessageId): string {
-  return MESSAGE_TEXT.get(id) ?? id;
+/** Who speaks a message: the AI agent (TINE) or the system (undefined). */
+export function messageSpeaker(id: MessageId): "agent" | undefined {
+  return MESSAGES.find((m) => m.id === id)?.speaker;
+}
+
+/** The catalogue text for a message id at a variant (placeholders untouched). Falls back to the id itself. */
+export function messageText(id: MessageId, variant?: number): string {
+  return poolMessageText(id, variant);
 }
 
 const STRUCTURE_NAMES: Readonly<Record<string, string>> = {
@@ -129,11 +133,12 @@ function formatParam(value: string | number, form: NumberForm): string {
 export function renderLogEntry(
   entry: {
     readonly message: MessageId;
+    readonly variant?: number | undefined;
     readonly params?: Readonly<Record<string, string | number>> | undefined;
   },
   form: NumberForm = "short",
 ): string {
-  const text = messageText(entry.message);
+  const text = messageText(entry.message, entry.variant);
   const { params } = entry;
   if (params === undefined) {
     return text;

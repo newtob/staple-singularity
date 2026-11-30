@@ -14,6 +14,7 @@ import {
   type GameState,
   importSave,
   type MessageId,
+  messageSpeaker,
   messageTone,
   ok,
   type Phase,
@@ -52,7 +53,12 @@ const HISTORY_SAMPLE_SECONDS = 2;
 const HISTORY_POINTS = 90;
 
 /** `marker` is set on phase-entry lines, which the Log draws under a "Stage N begins" divider. */
-export type LogLine = { readonly id: number; readonly text: string; readonly marker: string | undefined };
+export type LogLine = {
+  readonly id: number;
+  readonly text: string;
+  readonly marker: string | undefined;
+  readonly speaker: "agent" | undefined;
+};
 
 export type GameView = {
   readonly phase: GameState["phase"];
@@ -94,9 +100,12 @@ function toView(state: GameState, form: Settings["numberFormat"]): GameView {
     stage: stageOf(state.phase),
     t: state.t,
     staples: state.res["staples"] ?? 0,
-    log: state.log
-      .slice(start)
-      .map((entry, i) => ({ id: start + i, text: renderLogEntry(entry, form), marker: markerOf(entry.message) })),
+    log: state.log.slice(start).map((entry, i) => ({
+      id: start + i,
+      text: renderLogEntry(entry, form),
+      marker: markerOf(entry.message),
+      speaker: messageSpeaker(entry.message),
+    })),
   };
 }
 

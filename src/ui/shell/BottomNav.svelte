@@ -3,6 +3,7 @@
   import RiMore2Line from "remixicon-svelte/icons/more-2-line";
   import * as Drawer from "$lib/components/ui/drawer";
   import { game } from "$lib/game.svelte";
+  import { badgeOf } from "./badges";
   import PanelView from "./PanelView.svelte";
   import { BOTTOM_NAV_IDS, isUnlocked, PANELS, type PanelId } from "./panels";
   import { ui } from "./ui-state.svelte";
@@ -20,13 +21,14 @@
   {#each bottom as panel (panel.id)}
     {@const unlocked = isUnlocked(panel, game.view.stage)}
     {@const Icon = panel.icon}
+    {@const badge = badgeOf(panel.id)}
     {@const isCurrent = unlocked && game.activePanel === panel.id && panel.id !== "research"}
     <button
       type="button"
       data-testid={`bottom-nav-${panel.id}`}
       aria-disabled={unlocked ? undefined : "true"}
       aria-current={isCurrent ? "page" : undefined}
-      class="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[0.625rem] tracking-wider uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring {unlocked
+      class="relative flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[0.625rem] tracking-wider uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring {unlocked
         ? isCurrent
           ? 'text-accent-foreground'
           : 'text-muted-foreground'
@@ -44,6 +46,13 @@
     >
       {#if unlocked}<Icon class="size-5" />{:else}<RiLockLine class="size-5" aria-label="Locked" />{/if}
       <span class="truncate">{panel.label}</span>
+      {#if badge > 0}
+        <span
+          class="absolute top-0.5 right-[18%] rounded-full bg-primary px-1.5 text-[0.625rem] leading-4 font-semibold text-primary-foreground"
+          data-testid={`badge-${panel.id}`}
+          aria-hidden="true">({badge})</span
+        ><span class="sr-only">, {badge} need attention</span>
+      {/if}
     </button>
   {/each}
   <button
