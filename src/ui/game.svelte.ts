@@ -52,6 +52,19 @@ const TOAST_MESSAGES: ReadonlySet<MessageId> = new Set<MessageId>([
 const HISTORY_SAMPLE_SECONDS = 2;
 const HISTORY_POINTS = 90;
 
+/** How long a processed order stays listed in the Orders panel. */
+export const RECENT_FILL_SECONDS = 60;
+const RECENT_FILLS_MAX = 30;
+
+export type RecentFill = {
+  readonly id: number;
+  readonly t: number;
+  readonly customer: string;
+  readonly qty: number;
+  readonly revenue: number;
+  readonly isAuto: boolean;
+};
+
 /** `marker` is set on phase-entry lines, which the Log draws under a "Stage N begins" divider. */
 export type LogLine = {
   readonly id: number;
@@ -125,6 +138,9 @@ class GameStore {
   settings = $state<Settings>({ reduceMotion: false, numberFormat: "short" });
   activePanel = $state<PanelId>("desk");
   catchUpProgress = $state(0);
+  /** Orders just processed, newest first; pruned after `RECENT_FILL_SECONDS` of game time. */
+  recentFills = $state.raw<readonly RecentFill[]>([]);
+  #fillId = 0;
 
   #state: GameState = createInitialState(0, createPrestige());
   #prestige: Prestige = createPrestige();
@@ -371,6 +387,17 @@ class GameStore {
   }
 
   #onEvent(event: EngineEvent): void {
+    if (event.kind === "orderFilled" && !this.#isCatchingUp) {
+      const fill: RecentFill = {
+        id: this.#fillId++,
+        t: event.t,
+        customer: event.customer,
+        qty: event.qty,
+        revenue: event.revenue,
+        isAuto: event.isAuto,
+      };
+      this.recentFills = [fill, ...this.recentFills].slice(0, RECENT_FILLS_MAX);
+    }
     if (event.kind === "log" && TOAST_MESSAGES.has(event.message) && !this.#isCatchingUp) {
       notify(messageTone(event.message), renderLogEntry(event, this.settings.numberFormat));
     }
@@ -402,6 +429,10 @@ class GameStore {
 
   #refreshView(): void {
     this.view = toView(this.#state, this.settings.numberFormat);
+    const cutoff = this.#state.t - RECENT_FILL_SECONDS;
+    if (this.recentFills.some((f) => f.t <= cutoff)) {
+      this.recentFills = this.recentFills.filter((f) => f.t > cutoff);
+    }
     const model = buildModel(this.#state, this.#prestige, this.#history);
     this.model = { ...model, history: this.#sampleHistory(model) };
     if (this.status === "loading") {

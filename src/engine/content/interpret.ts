@@ -45,6 +45,7 @@ export function apply(effect: Effect, state: GameState, ctx: EngineCtx): void {
       return;
     case "unlock":
       state.features[effect.feature] = true;
+      if (effect.feature === "dispatch-clerk") state.desk.clerkHiredAt = state.t;
       return;
     case "grant":
       state.res[effect.resource] += effect.amount;

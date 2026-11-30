@@ -298,8 +298,8 @@ describe("scripted runs", () => {
 
   it("matches the golden hash for seed 42 and its 2000-command log", () => {
     // Update this value in the same PR as any intentional engine or balance change, and explain why.
-    // Refinements wave 2: message variants draw from the messages stream. Refinements wave 1: v2 state (rescue top-up, strip samples, the messages stream, buyAiAgent, noteGlitch).
-    expect(runWithPrestige(42, scriptedCommands(42, 2000))).toBe("7d6f93c0");
+    // Refinements wave 3: clerk ramp, stage 2 order growth, cheaper suppliers. Wave 2: message variants draw from the messages stream. Refinements wave 1: v2 state (rescue top-up, strip samples, the messages stream, buyAiAgent, noteGlitch).
+    expect(runWithPrestige(42, scriptedCommands(42, 2000))).toBe("5053ab21");
   });
 
   it("leaves the state unchanged when ending and region commands are refused", () => {

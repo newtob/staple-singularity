@@ -25,6 +25,12 @@ export const AUTOBUY_DEFAULT_MAX_PRICE = 20;
 
 export const ORDER_INTERVAL_BASE = 8;
 export const ORDER_CAMPAIGN_DIVISOR = 1.15;
+/** From the Dispatch Clerk purchase, order frequency climbs linearly to `ORDER_RAMP_MAX_FREQ` over this many seconds. */
+export const ORDER_RAMP_DURATION = 2400;
+export const ORDER_RAMP_MAX_FREQ = 1.33;
+/** Stage 2: the largest order grows this fraction per play minute, up to `ORDER_QTY_GROWTH_CAP` times its base. */
+export const ORDER_QTY_GROWTH_PER_MIN = 0.01;
+export const ORDER_QTY_GROWTH_CAP = 3;
 export const EXPIRY_REP_FACTOR = 0.5;
 export const PRICE_WARNING_PERIOD = 60;
 
@@ -120,7 +126,7 @@ export const QUARTER_HIT_MAX = 20;
 export const QUARTER_MISS_PENALTY = 3;
 export const CONFIDENCE_MAX = 100;
 
-export const SUPPLIER_COSTS: readonly number[] = [10_000, 25_000, 60_000, 150_000, 400_000, 1_000_000];
+export const SUPPLIER_COSTS: readonly number[] = [2_000, 5_000, 12_000, 30_000, 80_000, 200_000];
 export const SUPPLIER_SUPPLY_FACTOR = 0.92;
 export const SUPPLIER_LOT_FACTOR = 1.5;
 

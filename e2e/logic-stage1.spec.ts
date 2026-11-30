@@ -168,7 +168,8 @@ test.describe("shell: badges, top bar and log", () => {
     await game.openPanel("desk");
     const credits = await game.value("credits");
     expect(credits).toBeGreaterThan(0);
-    await expect(page.getByTestId("topbar-credits")).toContainText(/\d/);
+    await expect(page.getByTestId("topbar-credits")).toContainText(/\d.*Cr/);
+    await expect(page.getByTestId("topbar-steel")).toContainText(/\d.*STEEL/);
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize()?.width ?? 360);
   });

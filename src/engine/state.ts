@@ -52,6 +52,7 @@ export type EngineEvent =
   | { kind: "milestone"; id: MilestoneId }
   | { kind: "phase"; from: Phase; to: Phase }
   | { kind: "log"; message: MessageId; params?: Record<string, string | number>; variant?: number }
+  | { kind: "orderFilled"; t: number; qty: number; revenue: number; customer: CustomerTypeKey; isAuto: boolean }
   | { kind: "ending" };
 
 // ---- State pieces ----
@@ -123,6 +124,8 @@ export type GameState = {
     stripPriceNoise: number;
     orders: Order[];
     nextOrderIn: number;
+    /** Game time the Dispatch Clerk was hired; starts the order-frequency ramp. */
+    clerkHiredAt: number | null;
     nextOrderId: number;
     autoBuy: { threshold: number; maxPrice: number };
     /** Soft-lock rescue episode flags (stage 1 only). */
@@ -266,6 +269,7 @@ export function createInitialState(seed: number, prestige: Prestige): GameState 
       stripPriceNoise: 0,
       orders: [],
       nextOrderIn: ORDER_INTERVAL_BASE,
+      clerkHiredAt: null,
       nextOrderId: 1,
       autoBuy: { threshold: AUTOBUY_DEFAULT_THRESHOLD, maxPrice: AUTOBUY_DEFAULT_MAX_PRICE },
       rescue: { strip: false, staples: false },

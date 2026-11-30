@@ -58,6 +58,7 @@ export const GameStateSchema = z.object({
     stripPriceNoise: num,
     orders: z.array(OrderSchema),
     nextOrderIn: num,
+    clerkHiredAt: num.nullable().default(null),
     nextOrderId: num,
     autoBuy: z.object({ threshold: num, maxPrice: num }),
     rescue: z.object({ strip: z.boolean(), staples: z.boolean() }),
