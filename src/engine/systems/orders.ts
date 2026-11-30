@@ -6,6 +6,10 @@ import {
   EXPIRY_REP_FACTOR,
   ORDER_CAMPAIGN_DIVISOR,
   ORDER_INTERVAL_BASE,
+  ORDER_QTY_GROWTH_CAP,
+  ORDER_QTY_GROWTH_PER_MIN,
+  ORDER_RAMP_DURATION,
+  ORDER_RAMP_MAX_FREQ,
   PRICE_WARNING_PERIOD,
 } from "../constants";
 import { err, ok, type Result } from "../result";
@@ -17,11 +21,28 @@ type Cmd<K extends Command["kind"]> = Extract<Command, { kind: K }>;
 export const PRICE_WARNING_MESSAGE = "msg-pricing-tolerance";
 export const ORDER_EXPIRED_MESSAGE = "msg-order-expired";
 
-/** `ORDER_INTERVAL_BASE / 1.15^(campaignLevel − 1) × orderIntervalMult`. */
+/** Frequency multiplier: 1 until the Dispatch Clerk is hired, then a linear climb to `ORDER_RAMP_MAX_FREQ`. */
+export function orderRamp(state: GameState): number {
+  const { clerkHiredAt } = state.desk;
+  if (clerkHiredAt === null) return 1;
+  const progress = Math.max(0, Math.min(1, (state.t - clerkHiredAt) / ORDER_RAMP_DURATION));
+  return 1 + (ORDER_RAMP_MAX_FREQ - 1) * progress;
+}
+
+/** `ORDER_INTERVAL_BASE / 1.15^(campaignLevel − 1) × orderIntervalMult / orderRamp`. */
 export function orderInterval(state: GameState): number {
   return (
-    (ORDER_INTERVAL_BASE / ORDER_CAMPAIGN_DIVISOR ** (state.desk.campaignLevel - 1)) * state.stats.orderIntervalMult
+    ((ORDER_INTERVAL_BASE / ORDER_CAMPAIGN_DIVISOR ** (state.desk.campaignLevel - 1)) * state.stats.orderIntervalMult) /
+    orderRamp(state)
   );
+}
+
+/** Stage 2 only: the largest order grows 1% per play minute, capped at `ORDER_QTY_GROWTH_CAP` × the base. */
+export function maxOrderQty(state: GameState, baseMax: number): number {
+  if (state.phase !== "station") return baseMax;
+  const started = state.phaseStartedAt.station ?? state.t;
+  const minutes = Math.max(0, (state.t - started) / 60);
+  return Math.round(baseMax * Math.min((1 + ORDER_QTY_GROWTH_PER_MIN) ** minutes, ORDER_QTY_GROWTH_CAP));
 }
 
 /** `weight × clamp((ceilMax − price) / (ceilMax − ceilMin), 0, 1)`; 0 for a locked customer type. */
@@ -57,7 +78,7 @@ function spawnOrder(state: GameState, ctx: EngineCtx): void {
   }
   const type = pickType(weights, total, ctx.rng);
   if (type === undefined) return;
-  const qty = ctx.rng.int("orders", type.qtyMin, type.qtyMax);
+  const qty = ctx.rng.int("orders", type.qtyMin, maxOrderQty(state, type.qtyMax));
   const ceiling = ctx.rng.range("orders", type.ceilMin, type.ceilMax);
   if (price > ceiling) return;
   state.desk.orders.push({
@@ -72,13 +93,14 @@ function spawnOrder(state: GameState, ctx: EngineCtx): void {
 }
 
 /** Removes `qty` staples, pays `qty × price`, adds reputation. Caller has checked affordability. */
-function completeOrder(state: GameState, order: Order): void {
+function completeOrder(state: GameState, order: Order, ctx: EngineCtx, isAuto: boolean): void {
   const revenue = order.qty * state.desk.price;
   state.res.staples -= order.qty;
   state.res.credits += revenue;
   state.res.reputation += order.repValue * state.stats.repGainMult;
   if (state.phase === "station") state.station.quarter.revenue += revenue;
   state.desk.orders = state.desk.orders.filter((o) => o.id !== order.id);
+  ctx.emit({ kind: "orderFilled", t: state.t, qty: order.qty, revenue, customer: order.customer, isAuto });
 }
 
 export function ordersSystem(state: GameState, dt: number, ctx: EngineCtx): void {
@@ -91,7 +113,7 @@ export function ordersSystem(state: GameState, dt: number, ctx: EngineCtx): void
   if (state.features["dispatch-clerk"] === true) {
     const byDeadline = [...state.desk.orders].sort((a, b) => a.deadlineAt - b.deadlineAt);
     for (const order of byDeadline) {
-      if (state.res.staples >= order.qty) completeOrder(state, order);
+      if (state.res.staples >= order.qty) completeOrder(state, order, ctx, true);
     }
   }
   for (const order of [...state.desk.orders]) {
@@ -109,11 +131,11 @@ export function handleSetPrice(state: GameState, cmd: Cmd<"setPrice">): Result<v
   return ok(undefined);
 }
 
-export function handleFillOrder(state: GameState, cmd: Cmd<"fillOrder">): Result<void, CommandError> {
+export function handleFillOrder(state: GameState, cmd: Cmd<"fillOrder">, ctx: EngineCtx): Result<void, CommandError> {
   if (!isMarketOpen(state)) return err({ reason: "locked" });
   const order = state.desk.orders.find((o) => o.id === cmd.orderId);
   if (order === undefined) return err({ reason: "invalid" });
   if (state.res.staples < order.qty) return err({ reason: "unaffordable" });
-  completeOrder(state, order);
+  completeOrder(state, order, ctx, false);
   return ok(undefined);
 }

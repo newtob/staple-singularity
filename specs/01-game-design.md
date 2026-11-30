@@ -84,7 +84,12 @@ industry, to the asteroid belt, to binding regions of the cosmos together.
 
 **Spawning:**
 - Customers place discrete orders. One spawn attempt happens every `orderInterval` seconds:
-  `ORDER_INTERVAL_BASE (8) / 1.15^(campaignLevel − 1) × upgrade mults`.
+  `ORDER_INTERVAL_BASE (8) / 1.15^(campaignLevel − 1) × upgrade mults / orderRamp`.
+- **Order ramp.** From the moment the Dispatch Clerk is hired, order frequency climbs linearly from ×1 to ×1.33 over
+  `ORDER_RAMP_DURATION` (2400 s), then holds.
+- **Stage 2 order sizes.** In stage 2 the maximum order quantity grows 1% per play minute (compounding), capped at
+  300% of the base maximum (`ORDER_QTY_GROWTH_CAP`). The minimum is unchanged.
+- **Recently processed.** The Orders panel lists every filled order (manual or clerk) for 60 s, fading every 10 s.
 - An attempt succeeds only if a slot is free (`orderSlots`, which starts at 3 and goes up to 8 through upgrades).
 - **Customer types:**
 
@@ -221,12 +226,12 @@ never hard-coded in the UI.
 
   | Supplier | Cost (credits) |
   |---|---|
-  | 1 | 10,000 |
-  | 2 | 25,000 |
-  | 3 | 60,000 |
-  | 4 | 150,000 |
-  | 5 | 400,000 |
-  | 6 | 1,000,000 |
+  | 1 | 2,000 |
+  | 2 | 5,000 |
+  | 3 | 12,000 |
+  | 4 | 30,000 |
+  | 5 | 80,000 |
+  | 6 | 200,000 |
 
 - Each acquisition multiplies `supplyMult` by 0.92 and `STRIP_LOT` by 1.5.
 

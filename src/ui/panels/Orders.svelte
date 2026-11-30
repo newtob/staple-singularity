@@ -7,7 +7,7 @@
   import { Progress } from "$lib/components/ui/progress";
   import * as Table from "$lib/components/ui/table";
   import { clock, cr, label, num } from "$lib/format/use-format.svelte";
-  import { game } from "$lib/game.svelte";
+  import { game, RECENT_FILL_SECONDS } from "$lib/game.svelte";
   import { act } from "./act";
   import MarketClosed from "./parts/MarketClosed.svelte";
   import PanelCard from "./parts/PanelCard.svelte";
@@ -17,6 +17,13 @@
 
   const PRESETS: readonly number[] = [0.04, 0.06, 0.08, 0.1, 0.12, 0.16];
   const STEP = 0.01;
+
+  const CUSTOMER_NAMES: Readonly<Record<string, string>> = { office: "Office", school: "School", bindery: "Bindery" };
+  /** Fades one step every 10 s of age: 100% down to about 17% before removal at 60 s. */
+  const fillOpacity = (t: number): number => {
+    const age = Math.max(0, game.view.t - t);
+    return 1 - Math.floor(age / 10) / (RECENT_FILL_SECONDS / 10);
+  };
 
   let draft = $state("");
   let isEditing = $state(false);
@@ -185,5 +192,24 @@
       <p class="text-xs text-muted-foreground">A dispatch clerk fills orders automatically, oldest deadline first.</p>
     {/if}
     {/if}
+
+    <div class="flex flex-col gap-1 border-t pt-3" data-testid="recent-fills">
+      <h3 class="card-t">Recently processed</h3>
+      {#if game.recentFills.length === 0}
+        <p class="text-xs text-muted-foreground">Orders you fill, or the clerk fills, are listed here for a minute.</p>
+      {:else}
+        <ul class="flex flex-col gap-0.5 text-xs tabular-nums" aria-live="off">
+          {#each game.recentFills as fill (fill.id)}
+            <li
+              class={game.settings.reduceMotion ? "" : "transition-opacity duration-1000"}
+              style:opacity={fillOpacity(fill.t)}
+            >
+              {CUSTOMER_NAMES[fill.customer] ?? fill.customer} · {num(fill.qty)}
+              {label("staples")} · +{cr(fill.revenue)} Cr{fill.isAuto ? " · auto" : ""}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
   {/if}
 </PanelCard>

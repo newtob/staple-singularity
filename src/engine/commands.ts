@@ -60,7 +60,7 @@ export function dispatch(state: GameState, cmd: Command, ctx: EngineCtx): Result
     case "setAutoBuy":
       return handleSetAutoBuy(state, cmd);
     case "fillOrder":
-      return handleFillOrder(state, cmd);
+      return handleFillOrder(state, cmd, ctx);
     case "buyCampaign":
       return handleBuyCampaign(state);
     case "buyPress":
