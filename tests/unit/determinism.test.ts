@@ -19,7 +19,14 @@ import { tick } from "../../src/engine/tick";
 import { makeEngine } from "./helpers";
 
 function scriptedCommands(seed: number, n: number): Command[] {
-  const rng = createRng({ orders: seed, market: seed + 1, forecast: seed + 2, belt: seed + 3, cosmos: seed + 4 });
+  const rng = createRng({
+    orders: seed,
+    market: seed + 1,
+    forecast: seed + 2,
+    belt: seed + 3,
+    cosmos: seed + 4,
+    messages: seed + 5,
+  });
   const out: Command[] = [];
   for (let i = 0; i < n; i++) {
     const pick = rng.int("orders", 0, 15);
@@ -195,14 +202,15 @@ describe("createInitialState", () => {
 });
 
 describe("tick and phases", () => {
-  it("advances the clock by dt and emits nothing at the start", () => {
+  it("advances the clock by dt and emits only the opening rescue line at the start", () => {
     const { state, ctx, events } = makeEngine();
     for (let i = 0; i < 10; i++) tick(state, TICK, ctx);
     expect(state.t).toBeCloseTo(1);
-    expect(events).toEqual([]);
+    // Strip starts at 1000, so only the staples top-up (stock 0) opens an episode.
+    expect(events).toEqual([{ kind: "log", message: "msg-rescue-staples", variant: expect.any(Number) }]);
   });
 
-  it("moves desk to station at the reputation gate, adding the base core", () => {
+  it("moves desk to station on buyAiAgent, adding the base core, and not on reputation alone", () => {
     const { state, ctx, events } = makeEngine(1, {
       ...createPrestige(),
       perks: { ...createPrestige().perks, "f-cores": 1 },
@@ -212,12 +220,19 @@ describe("tick and phases", () => {
     expect(state.phase).toBe("desk");
     state.res.reputation = 100;
     tick(state, TICK, ctx);
+    expect(state.phase).toBe("desk");
+    state.res.credits = 50;
+    expect(dispatch(state, { kind: "buyAiAgent" }, ctx).ok).toBe(true);
     expect(state.phase).toBe("station");
     expect(state.res.cores).toBe(2);
     expect(state.res.cache).toBe(1);
     expect(state.phaseStartedAt.station).toBeDefined();
     expect(events).toContainEqual({ kind: "phase", from: "desk", to: "station" });
-    expect(state.log.at(-1)?.message).toBe("phase-station");
+    expect(state.log.slice(-3).map((l) => l.message)).toEqual([
+      "phase-station",
+      "msg-ai-agent-bought",
+      "msg-objective-station",
+    ]);
   });
 
   it("converts presses into belt assets on entering the belt", () => {
@@ -283,7 +298,8 @@ describe("scripted runs", () => {
 
   it("matches the golden hash for seed 42 and its 2000-command log", () => {
     // Update this value in the same PR as any intentional engine or balance change, and explain why.
-    expect(runWithPrestige(42, scriptedCommands(42, 2000))).toBe("b809f332");
+    // Refinements wave 2: message variants draw from the messages stream. Refinements wave 1: v2 state (rescue top-up, strip samples, the messages stream, buyAiAgent, noteGlitch).
+    expect(runWithPrestige(42, scriptedCommands(42, 2000))).toBe("7d6f93c0");
   });
 
   it("leaves the state unchanged when ending and region commands are refused", () => {

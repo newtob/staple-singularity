@@ -1,6 +1,7 @@
 import type { BeltStructureId, FoldPerkId, UpgradeId } from "./content/types";
-import { err, type Result } from "./result";
-import type { EndingChoice, EngineCtx, EngineEvent, GameState } from "./state";
+import { handleBuyAiAgent } from "./phase";
+import { err, ok, type Result } from "./result";
+import { appendLog, type EndingChoice, type EngineCtx, type EngineEvent, type GameState } from "./state";
 import { buildStructures } from "./systems/belt";
 import { handleBuyMandate } from "./systems/board";
 import { handleBuyCampaign } from "./systems/campaigns";
@@ -24,6 +25,8 @@ export type Command =
   | { readonly kind: "fillOrder"; readonly orderId: number }
   | { readonly kind: "buyCampaign" }
   | { readonly kind: "buyPress"; readonly press: "bench" | "line" }
+  | { readonly kind: "buyAiAgent" }
+  | { readonly kind: "noteGlitch" }
   | { readonly kind: "commitForecast"; readonly bucket: number; readonly cycles: number }
   | { readonly kind: "buyUpgrade"; readonly id: UpgradeId }
   | { readonly kind: "buyMandate"; readonly id: UpgradeId }
@@ -62,6 +65,12 @@ export function dispatch(state: GameState, cmd: Command, ctx: EngineCtx): Result
       return handleBuyCampaign(state);
     case "buyPress":
       return handleBuyPress(state, cmd);
+    case "buyAiAgent":
+      return handleBuyAiAgent(state, ctx);
+    case "noteGlitch":
+      if (state.phase !== "station" && state.phase !== "belt") return locked();
+      appendLog(state, ctx, "msg-glitch-advisory");
+      return ok(undefined);
     case "commitForecast":
       return handleCommitForecast(state, cmd);
     case "buyUpgrade":

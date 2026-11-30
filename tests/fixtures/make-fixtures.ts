@@ -7,7 +7,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { BELT_GATE_STAPLES, BIND_STAPLES } from "../../src/engine/constants";
+import { AI_AGENT_COST, BELT_GATE_STAPLES, BIND_STAPLES } from "../../src/engine/constants";
 import { canAfford, isUnlocked } from "../../src/engine/content/interpret";
 import { UPGRADE_BY_ID } from "../../src/engine/content/upgrades";
 import { exportSave } from "../../src/engine/save/serialize";
@@ -123,10 +123,11 @@ function withBindStock(state: GameState): GameState {
   return s;
 }
 
-/** Reputation 99 and an open order that can be filled now: filling any order crosses the gate. */
+/** Reputation 99, 50+ credits and a fillable order: filling it opens the gate, and Buy AI Agent then starts stage 2. */
 function deskRep99(desk: GameState): GameState {
   const s = cloneState(desk);
   s.res.reputation = 99;
+  s.res.credits = Math.max(s.res.credits, AI_AGENT_COST);
   s.res.staples = Math.max(s.res.staples, 5000);
   const hasFillable = s.desk.orders.some((o) => o.qty <= s.res.staples);
   if (!hasFillable) {

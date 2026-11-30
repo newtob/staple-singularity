@@ -137,7 +137,16 @@ export type Upgrade = {
 export type Milestone = { readonly id: MilestoneId; readonly when: Condition; readonly message: MessageId };
 export type Label = { readonly long: string; readonly short: string };
 export type MessageTone = "nominal" | "advisory" | "caution" | "fault";
-export type Message = { readonly id: MessageId; readonly text: string; readonly tone: MessageTone };
+export type Message = {
+  readonly id: MessageId;
+  /** Variant 0. */
+  readonly text: string;
+  /** Variants 1..n, using exactly the same `{placeholders}` as `text`. */
+  readonly variants?: readonly string[];
+  /** TINE's voice. Absent means the house voice. */
+  readonly speaker?: "agent";
+  readonly tone: MessageTone;
+};
 
 // ---- Zod schemas mirroring the types above ----
 
@@ -196,5 +205,7 @@ export const LabelSchema = z.object({ long: z.string().min(1), short: z.string()
 export const MessageSchema = z.object({
   id: MessageIdSchema,
   text: z.string().min(1),
+  variants: z.array(z.string().min(1)).optional(),
+  speaker: z.literal("agent").optional(),
   tone: z.enum(["nominal", "advisory", "caution", "fault"]),
 });

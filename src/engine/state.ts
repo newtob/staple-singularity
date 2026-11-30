@@ -24,6 +24,7 @@ import {
   STAT_DEFAULTS,
   SUPPLIER_COSTS,
 } from "./constants";
+import { messagePool } from "./content/message-text";
 import type {
   BeltStructureId,
   FeatureId,
@@ -50,7 +51,7 @@ export type EngineCtx = {
 export type EngineEvent =
   | { kind: "milestone"; id: MilestoneId }
   | { kind: "phase"; from: Phase; to: Phase }
-  | { kind: "log"; message: MessageId; params?: Record<string, string | number> }
+  | { kind: "log"; message: MessageId; params?: Record<string, string | number>; variant?: number }
   | { kind: "ending" };
 
 // ---- State pieces ----
@@ -96,12 +97,14 @@ export type LogEntry = {
   t: number;
   message: MessageId;
   params?: Record<string, string | number> | undefined;
+  /** Index into the message's pool (`[text, ...variants]`). Absent means variant 0. */
+  variant?: number | undefined;
 };
 
 export type EndingChoice = "loop" | "letGo";
 
 export type GameState = {
-  readonly version: 1;
+  readonly version: 2;
   seed: number;
   rngState: RngState;
   t: number;
@@ -122,6 +125,10 @@ export type GameState = {
     nextOrderIn: number;
     nextOrderId: number;
     autoBuy: { threshold: number; maxPrice: number };
+    /** Soft-lock rescue episode flags (stage 1 only). */
+    rescue: { strip: boolean; staples: boolean };
+    /** `strip` sampled once per game second, oldest first, at most `STRIP_SAMPLE_COUNT`. */
+    stripSamples: number[];
   };
   station: { forecast: ForecastState; quarter: Quarter; suppliers: boolean[] };
   belt: { sectors: Sector[]; counts: Record<BeltStructureId, number>; nextAttritionAt: number };
@@ -152,9 +159,22 @@ export function appendLog(
   message: MessageId,
   params?: Record<string, string | number>,
 ): void {
-  state.log.push(params === undefined ? { t: state.t, message } : { t: state.t, message, params });
+  // A pool with one entry draws nothing, so single-text messages leave the `messages` stream untouched.
+  const poolSize = messagePool(message).length;
+  const variant = poolSize > 1 ? ctx.rng.int("messages", 0, poolSize - 1) : undefined;
+  state.log.push({
+    t: state.t,
+    message,
+    ...(params === undefined ? {} : { params }),
+    ...(variant === undefined ? {} : { variant }),
+  });
   if (state.log.length > LOG_MAX) state.log.splice(0, state.log.length - LOG_MAX);
-  ctx.emit(params === undefined ? { kind: "log", message } : { kind: "log", message, params });
+  ctx.emit({
+    kind: "log",
+    message,
+    ...(params === undefined ? {} : { params }),
+    ...(variant === undefined ? {} : { variant }),
+  });
 }
 
 // ---- Generators ----
@@ -211,7 +231,7 @@ export function createInitialState(seed: number, prestige: Prestige): GameState 
   const regions = generateRegions(rng);
 
   return {
-    version: 1,
+    version: 2,
     seed,
     rngState,
     t: 0,
@@ -248,6 +268,8 @@ export function createInitialState(seed: number, prestige: Prestige): GameState 
       nextOrderIn: ORDER_INTERVAL_BASE,
       nextOrderId: 1,
       autoBuy: { threshold: AUTOBUY_DEFAULT_THRESHOLD, maxPrice: AUTOBUY_DEFAULT_MAX_PRICE },
+      rescue: { strip: false, staples: false },
+      stripSamples: [],
     },
     station: {
       forecast: {

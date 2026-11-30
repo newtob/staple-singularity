@@ -14,8 +14,7 @@ const ALL_PANELS: readonly PanelName[] = [
   "market",
   "orders",
   "automation",
-  "compute",
-  "forecast",
+  "cognition",
   "board",
   "research",
   "supply",
@@ -84,11 +83,11 @@ test.describe("deployed site", () => {
   test("a 30 second smoke run raises no errors and no CSP violations", async ({ game, page }) => {
     test.setTimeout(120_000);
     // The shared `page` fixture fails the test on any console error or securitypolicyviolation event.
-    await game.goto();
+    await game.gotoStocked();
     for (let i = 0; i < 5; i += 1) {
       await page.getByTestId("press").click();
     }
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "5");
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "105");
 
     // Press and buy on the belt, then walk every panel once the later stages are open.
     await game.importSave("belt");

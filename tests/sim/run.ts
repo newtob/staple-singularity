@@ -7,10 +7,10 @@ export const STAGES: readonly Stage[] = ["desk", "station", "belt", "beyond"];
 
 /** Pacing targets in game minutes (specs/01-game-design.md §9). */
 export const PACING: Readonly<Record<Stage, { readonly min: number; readonly max: number }>> = {
-  desk: { min: 10, max: 20 },
-  station: { min: 30, max: 60 },
-  belt: { min: 45, max: 75 },
-  beyond: { min: 45, max: 90 },
+  desk: { min: 7, max: 14 },
+  station: { min: 21, max: 42 },
+  belt: { min: 31, max: 53 },
+  beyond: { min: 31, max: 63 },
 };
 
 /** The run must end within this much game time, or the guard fails it. */

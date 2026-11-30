@@ -23,6 +23,6 @@
     <Stat label={label("insight")} value={num(c.insight)} testid="insight" raw={c.insight} />
   </div>
   <p class="text-xs text-muted-foreground">
-    Cores raise the cycle rate. Cache raises the cycle cap. Both are granted by the Board.
+    {label("cores")} raise the cycle rate. {label("cache")} raise the cycle cap. Both are granted by the Board.
   </p>
 </PanelCard>

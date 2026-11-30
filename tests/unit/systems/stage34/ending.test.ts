@@ -254,8 +254,8 @@ describe("determinism of the stage 3-4 loop", () => {
   });
 
   it("uses an independent cosmos stream", () => {
-    const a = createRng({ orders: 1, market: 2, forecast: 3, belt: 4, cosmos: 5 });
-    const b = createRng({ orders: 1, market: 2, forecast: 3, belt: 4, cosmos: 5 });
+    const a = createRng({ orders: 1, market: 2, forecast: 3, belt: 4, cosmos: 5, messages: 6 });
+    const b = createRng({ orders: 1, market: 2, forecast: 3, belt: 4, cosmos: 5, messages: 6 });
     a.binomial("belt", 100, 0.5);
     expect(a.next("cosmos")).toBe(b.next("cosmos"));
   });

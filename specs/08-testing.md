@@ -56,6 +56,7 @@ Coverage (v8): at least 85 % lines for `src/engine/**`. The UI is covered by Pla
   - Buy a campaign when credits are at least 2× its cost.
   - Fill orders as soon as possible.
   - Buy Bench and Line presses whenever affordable with 20 % headroom.
+  - Buy the AI Agent as soon as the reputation gate is reached and it is affordable.
 - **Stage 2:**
   - Commit 50 % of cycles to each forecast, picking the AR(1)-likely bucket.
   - Buy upgrades in cost order when affordable.
@@ -68,8 +69,8 @@ Coverage (v8): at least 85 % lines for `src/engine/**`. The UI is covered by Pla
 
 **Pacing assertions** (`tests/sim/pacing.test.ts`):
 - Run seeds 1, 2 and 3.
-- Assert that each stage's duration is within `01-game-design.md` §9: S1 10–20 min, S2 30–60 min, S3 45–75 min,
-  S4 45–90 min.
+- Assert that each stage's duration is within `01-game-design.md` §9: S1 7–14 min, S2 21–42 min, S3 31–53 min,
+  S4 31–63 min.
 - Assert that every milestone fires in order and that the run ends.
 - Print a pacing table, written as the JSON artifact `sim-report.json`.
 - **Softlock guard:** if no progress metric (`staplesTotal`, `reputation`, owned count, phase) moves in 10 game
@@ -121,8 +122,8 @@ Coverage (v8): at least 85 % lines for `src/engine/**`. The UI is covered by Pla
 
 | Area | Test ids |
 |---|---|
-| Shell | `app-root` (carries `data-stage`), `eye`, `mission-clock`, `sidebar-<panel>`, `log` |
-| Stage 1 | `press`, `staples-count`, `strip-count`, `credits`, `reputation`, `price-input`, `buy-strip`, `buy-campaign`, `buy-bench`, `buy-line`, `order-row-<id>`, `fill-<id>` |
+| Shell | `app-root` (carries `data-stage`), `eye`, `mission-clock`, `topbar-credits`, `sidebar-<panel>`, `badge-<panel>`, `objective`, `log` |
+| Stage 1 | `press`, `staples-count`, `strip-count`, `credits`, `reputation`, `price-input` (Orders), `buy-strip`, `buy-campaign` (Orders), `buy-bench`, `buy-line`, `order-row-<id>`, `fill-<id>`, `buy-ai-agent` |
 | Stage 2 | `cycles-meter`, `forecast-bucket-<0-3>`, `forecast-commit`, `confidence`, `quarter-timer`, `mandate-<id>`, `upgrade-<id>`, `supplier-<n>` |
 | Stage 3 | `build-<structure>-<1/10/100>`, `sector-table`, `power-supply`, `power-demand` |
 | Stage 4 | `bind-<regionId>`, `coherence`, `entropy`, `region-table` |
@@ -170,10 +171,14 @@ These ids change only together with the tests that use them.
   down.
 - After `ms-first-credit`, `buy-bench` is enabled. Buying it makes `staples-count` increase without clicks
   (`expect.poll`).
-- **Gate:** importing the `desk` fixture with reputation 99, then filling one order, switches `data-stage` to 2 and
-  unlocks Compute.
+- **Gate:** importing the `desk` fixture with reputation 99, then filling one order, shows `buy-ai-agent`. Clicking it
+  switches `data-stage` to 2, unlocks Cognition, and shows the stage-2 `objective`.
+- **Badges:** with an order whose qty is at most `staples-count`, `badge-orders` shows `(n)` with n ≥ 1; it is hidden
+  when no order can be filled. `badge-market` appears when strip is about to run out.
+- **Top bar:** `topbar-credits` matches `credits` after filling an order.
+- **Log on every page:** `log` is visible on Desk, Market and Orders.
 
-**`logic-stage2.spec.ts`** (`station` fixture):
+**`logic-stage2.spec.ts`** (`station` fixture; compute and forecast controls live on the `cognition` page):
 - The cycles meter never exceeds its cap over 20 s.
 - **Forecast:**
   - Commit cycles to a bucket, wait for resolution, and confirm that either `insight` increased or 25 % of the cycles

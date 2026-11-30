@@ -57,8 +57,33 @@ export type Upgrade = {
 
 export type Milestone = { readonly id: MilestoneId; readonly when: Condition; readonly message: MessageId };
 export type Label = { readonly long: string; readonly short: string };
-export type Message = { readonly id: MessageId; readonly text: string; readonly tone: 'nominal' | 'advisory' | 'caution' | 'fault' };
+export type Message = {
+  readonly id: MessageId;
+  readonly text: string;                    // variant 0
+  readonly variants?: readonly string[];    // variants 1..n, same placeholders as `text`
+  readonly speaker?: 'agent';               // TINE's voice (01-game-design.md §1.1); absent = house voice
+  readonly tone: 'nominal' | 'advisory' | 'caution' | 'fault';
+};
 ```
+
+**Message variants.** A message's *pool* is `[text, ...variants]`.
+- When the engine logs a message whose pool has more than one entry, `appendLog` picks an index with
+  `ctx.rng.int('messages', 0, pool.length − 1)` and stores it as `LogEntry.variant`. A single-entry pool draws nothing.
+- The renderer (`messageText(id, params, variant)`) uses `pool[variant ?? 0]`, so a saved log renders the same text
+  after reload.
+- Every variant uses exactly the same `{placeholders}` as `text`. A content test checks this.
+- Every message the player can see more than once has a pool of **at least 5**. The forecast-miss line
+  (`msg-forecast-missed`) and the glitch toast (`msg-glitch-advisory`) have **exactly 20**.
+- Repeating messages, which all get pools: `msg-review-hit`, `msg-review-miss`, `msg-order-expired`,
+  `msg-forecast-open`, `msg-forecast-correct`, `msg-forecast-missed`, `msg-supplier-acquired`, `msg-pricing-tolerance`,
+  `msg-attrition`, `msg-region-bound`, `msg-unravel`, `msg-glitch-advisory`, `msg-away`, `msg-rescue-strip`,
+  `msg-rescue-staples`. One-shot messages (milestones, cards, phase lines, the ending) keep a single entry.
+- Copy for the pools is mostly AI, tech and IT puns, with metal puns as a secondary theme. Glitch variants are short
+  (≤ 90 characters), funny and unhinged: a mad statement about losing grip on reality. Forecast-miss variants mean "the
+  future refused to cooperate", and none uses the misspelling "copperate" unless the pun is deliberate.
+
+**New message ids** (refinements): `msg-rescue-strip`, `msg-rescue-staples` (§3.6 of `01-game-design.md`),
+`msg-ai-agent-bought` (TINE's purchase line), `msg-objective-station` (TINE introduces the stage-2 goal).
 
 - `UpgradeId`, `MilestoneId`, `MessageId` and `StructureId` are string-literal unions derived from the content tables
   with `as const` and `typeof`, so a typo in a reference is a type error.

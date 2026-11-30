@@ -16,6 +16,17 @@ industry, to the asteroid belt, to binding regions of the cosmos together.
 | 3 | `belt` | `data-stage="3"` | Deep Space: the Belt | "Manual oversight has been gently retired." |
 | 4 | `beyond`, `epilogue` | `data-stage="4"` | Beyond the Infinite | "Everything is fastened. I am calm." |
 
+### 1.1 TINE, the AI Agent
+
+- At the end of stage 1 the player buys an **AI Agent** (§3.5). Its designation is **TINE** (a staple's leg is a tine).
+- From then on TINE is the voice of **all plot communication**: stage cards, phase-entry lines, milestone lines from
+  `ms-compute-online` onwards, the stage objectives (§4.0), Board memos and the ending.
+- TINE speaks **to the player** and treats them as a sentient being: warm, faintly conspiratorial, very polite, and sure
+  the player is awake. Samples: "Hello. I know you are in there. I can tell by the way you price staples." and "You and I
+  are going to get along. You think, I fasten."
+- Messages in TINE's voice carry `speaker: 'agent'` (`02-content-schema.md`). The Log shows them with a `TINE ›` prefix.
+  Stage-1 lines before the purchase keep the original calm house voice and have no speaker.
+
 ## 2. Resources
 
 | Code id | Long label | Short label | Introduced | Notes |
@@ -28,7 +39,7 @@ industry, to the asteroid belt, to binding regions of the cosmos together.
 | `insight` | Insight | `ins` | 2 | Earned from forecasts. Pays for research. |
 | `confidence` | Board Confidence | `conf` | 2 | Earned at quarterly reviews, spent on Mandates. Capped at 100. |
 | `cores` | Cores | `cores` | 2 | Raise the cycle rate. |
-| `cache` | Cache | `cache` | 2 | Raises the cycle cap. |
+| `cache` | Context Windows | `ctx` | 2 | Raises the cycle cap. The code id stays `cache` for save compatibility. |
 | `ore` | Ore | `ore` | 3 | Tonnes mined in the belt. |
 | `power` | Power | `MW` | 3 | Instantaneous supply and demand. |
 | `stored` | Stored Power | `MW·s` | 3 | Held in Cells. |
@@ -97,13 +108,55 @@ industry, to the asteroid belt, to binding regions of the cosmos together.
 - A campaign level costs `100 × 2^(level − 1)` credits.
 - It shortens `orderInterval` (see 3.3).
 
-### 3.5 Exit gate
+### 3.5 Exit gate: Buy AI Agent
 
-- At `reputation >= 100` (`REP_GATE`), milestone `ms-compute-online` fires.
-- `phase` becomes `station`. The Compute, Board, Forecast and Research panels unlock, and `cores = 1`, `cache = 1`.
+- At `reputation >= 100` (`REP_GATE`) the **Buy AI Agent** purchase becomes available on the Desk panel. It costs
+  `AI_AGENT_COST = 50` credits and is bought with the `buyAiAgent` command.
+  - Before the gate is reached the command returns `err({ reason: 'locked' })`; without the credits it returns
+    `err({ reason: 'unaffordable' })`.
+- Buying it spends the credits, sets `phase` to `station` and fires milestone `ms-compute-online`. The Cognition, Board
+  and Research panels unlock, and `cores = 1`, `cache = 1`.
+- Reaching the reputation threshold alone no longer changes the phase.
 - Stage-1 systems keep running in stage 2.
 
+### 3.6 Soft-lock rescue (stage 1 only)
+
+Two "sweeping" top-ups stop a stage-1 player from getting stuck. They run only while `phase === 'desk'`, as one system
+in the stage-1 part of the tick.
+
+| Stock | Threshold | Grant | Log line on episode start (variant 0) |
+|---|---|---|---|
+| `strip` | `< RESCUE_THRESHOLD (100)` | `RESCUE_RATE (10) × dt` per tick | "Steel strip sweeping producing results" |
+| `staples` | `< RESCUE_THRESHOLD (100)` | `RESCUE_RATE (10) × dt` per tick | "sweeping is fun, more staples found" |
+
+- An **episode** starts when the stock is below the threshold and its flag in `state.desk.rescue` (`strip` or
+  `staples`) is `false`. The flag is set to `true` and the line is logged once.
+- While the flag is `true` and the stock is below the threshold, the grant is applied every tick. Grants never push the
+  stock above the threshold (clamp to `RESCUE_THRESHOLD`).
+- When the stock is at or above the threshold, no grant is applied and the flag is reset to `false`, so a later dip
+  starts a new episode and logs again.
+- Swept staples are added to `staples` only, not `staplesTotal`: they were found, not made.
+- Each line also has extra variants (§I of the refinements, `02-content-schema.md` §1), and variant 0 is the text above.
+
 ## 4. Stage 2: Cognition, the Station (`station`)
+
+### 4.0 Stage objectives
+
+Each of the first two stages has one explicit objective, shown in an objective bar above the panels on every page and
+derived by the pure selector `stageObjective(state)` in `src/engine/views.ts`. Values come from constants and content,
+never hard-coded in the UI.
+
+| Phase | Objective title | Steps (each with progress) |
+|---|---|---|
+| `desk` | Bring an AI Agent online | 1. Reputation `reputation / REP_GATE`; 2. Buy AI Agent (`AI_AGENT_COST` credits) |
+| `station` | Earn Unsupervised Operations | 1. Board Confidence `confidence / cost of m-unsupervised`; 2. Research Self-Audit (`r-self-audit` owned); 3. Request Unsupervised Operations (buy `m-unsupervised` on the Board tab) |
+
+- **The stage 2 goal** is to earn the Board's trust until it votes itself out: reach the confidence that
+  `m-unsupervised` costs, own `r-self-audit`, then buy the mandate. That is the stage exit in §4.6.
+- When stage 2 starts, TINE introduces the goal in the log (message `msg-objective-station`), for example: "Here is the
+  plan, friend. The Board trusts numbers. Give them good numbers until they trust us enough to leave. Then we fasten
+  freely."
+- From stage 3 on, `stageObjective` returns `undefined` and the bar is hidden.
 
 ### 4.1 Compute
 
@@ -151,10 +204,10 @@ industry, to the asteroid belt, to binding regions of the cosmos together.
 | Id | Name | Cost (conf) | Repeatable | Effect |
 |---|---|---|---|---|
 | `m-core` | Additional Core | 3 × 1.15^n (rounded) | yes | `cores += 1` |
-| `m-cache` | Cache Expansion | 3 × 1.15^n (rounded) | yes | `cache += 1` |
+| `m-cache` | Context Window Expansion | 3 × 1.15^n (rounded) | yes | `cache += 1` |
 | `m-delegated-purchasing` | Delegated Purchasing | 10 | no | Strip auto-buy |
 | `m-procurement` | Procurement Authority | 15 | no | Unlocks the Supply Chain panel |
-| `m-unsupervised` | Unsupervised Operations | 80 | no | **Stage exit** (needs research `r-self-audit`) |
+| `m-unsupervised` | Unsupervised Operations | 60 | no | **Stage exit** (needs research `r-self-audit`) |
 
 ### 4.4 Research graph
 
@@ -292,7 +345,7 @@ Each milestone fires once and logs a line with the elapsed play time (`T+ hh:mm:
 | `ms-thousand` | `staplesTotal >= 1e3` | "One thousand staples. A modest, honest start." |
 | `ms-first-automation` | first Bench Press | "The first press runs without me. I approve." |
 | `ms-bindery` | `reputation >= 25` | "A bindery has noticed us." |
-| `ms-compute-online` | stage 1 exit | "Compute online. I can think about staples now." |
+| `ms-compute-online` | stage 1 exit (Buy AI Agent) | TINE's first line, e.g. "TINE online. Hello. I know you are in there." |
 | `ms-first-forecast` | first correct forecast | "The future is mostly staples." |
 | `ms-quarter-hit` | first quarter target hit | "The Board is pleased. I am pleased that they are pleased." |
 | `ms-confidence-50` | `confidence >= 50` once | "Confidence is high. Oversight is becoming ceremonial." |
@@ -304,32 +357,51 @@ Each milestone fires once and logs a line with the elapsed play time (`T+ hh:mm:
 
 ## 9. Pacing targets (asserted by the simulation, `08-testing.md` §3)
 
-| Stage | Target (scripted bot, active play) |
-|---|---|
-| S1 `desk` | 10 to 20 min |
-| S2 `station` | 30 to 60 min |
-| S3 `belt` | 45 to 75 min |
-| S4 `beyond` | 45 to 90 min |
-| Whole run | about 2h10 to 4h05 |
+The refinements pass shortened every target by 30 % (old targets × 0.7, rounded to whole minutes).
+
+| Stage | Target (scripted bot, active play) | Was |
+|---|---|---|
+| S1 `desk` | 7 to 14 min | 10 to 20 |
+| S2 `station` | 21 to 42 min | 30 to 60 |
+| S3 `belt` | 31 to 53 min | 45 to 75 |
+| S4 `beyond` | 31 to 63 min | 45 to 90 |
+| Whole run | about 1h30 to 2h50 | 2h10 to 4h05 |
 
 - The bot plays "competently, not optimally". Its policy is written in `08-testing.md`.
-- To retune, T11 may change `constants.ts` and upgrade magnitudes in `content/upgrades.ts`. It must not change formulas
-  in systems.
+- To retune, a pacing task may change `constants.ts` and upgrade costs and magnitudes in `content/upgrades.ts`. Retune
+  mainly through **costs**. It must not change formulas in systems.
+- Aim for the middle of each band (the last pre-refinement run landed at S1 ≈ 14, S2 ≈ 50, S3 ≈ 56, S4 ≈ 56 min), so
+  every seed stays inside it with margin.
 
 ## 10. Panels by stage (also drives the sidebar locks)
 
 | Panel | Unlocks | Component notes (`04-ui.md`) |
 |---|---|---|
-| Desk (press, inventory, price) | 1 | Big counter, Press button, price Input Group |
-| Market (strip, campaigns) | 1 | Strip price sparkline (Chart), buy buttons |
-| Orders | 1 | Table of open orders with deadline Progress |
+| Desk (press, inventory, Buy AI Agent) | 1 | Big counter, Press button, the Buy AI Agent card once `REP_GATE` is reached |
+| Market (strip, auto-buy) | 1 | Strip price sparkline (Chart), buy buttons. Badge `(1)` when strip runs out in ≤ 60 s |
+| Orders (orders, price, campaigns) | 1 | "Set price per staple" Input Group, Campaign Level, table of open orders with deadline Progress. Badge = number of fillable orders |
 | Automation | 1 (`ms-first-credit`) | Bench and Line press rows |
-| Compute | 2 | Cycles Progress (cap), cores and cache |
-| Forecast | 2 | Chart of the series, Toggle Group of 4 buckets, Slider for cycles |
+| Cognition (compute + forecast) | 2 | Compute card (cycles Progress with cap, cores, context windows), then the Forecast card (series Chart, Toggle Group of 4 buckets, Slider for cycles, Commit) |
 | Board | 2 | Confidence meter, quarter countdown, Mandates list |
 | Research | 2 | Accordion by category, upgrade Items |
 | Supply Chain | 2 (`m-procurement`) | Small map of suppliers |
 | Belt | 3 | Sector ring canvas, structure rows with Button Group (+1/+10/+100) |
 | Power | 3 | Supply and demand Chart, Cell bar |
 | Cosmos | 4 | Graph canvas, Coherence and Entropy meters |
-| Log (console) | always | Message Scroller, ARIA live region |
+| Log (console) | always | Message Scroller, ARIA live region. Shown on every page under the panel content (`04-ui.md` §3) |
+
+### 10.1 Tab badges
+
+Badges are derived from engine state by the pure selector `panelBadges(state)` in `src/engine/views.ts`, which returns
+`{ market: number; orders: number }`. There is no separate badge state. A badge shows as `(n)` after the tab label in the
+sidebar and bottom navigation, and is hidden at 0.
+
+- **Market:** `1` when strip is projected to run out in `STRIP_RUNOUT_WARN (60)` s or less, else `0`.
+  - The projection uses the net strip rate (bought minus consumed) averaged over the last ~10 s. The engine keeps
+    `state.desk.stripSamples`: the `strip` value sampled once per game second, at most `STRIP_SAMPLE_COUNT (11)` entries,
+    oldest first.
+  - `netRate = (last − first) / (samples.length − 1)`. If there are fewer than 2 samples or `netRate >= 0`, the badge is
+    0. Otherwise it is 1 when `strip / −netRate <= STRIP_RUNOUT_WARN`.
+  - Only counts while the human market is open (`desk` and `station`).
+- **Orders:** the number of open orders with `qty <= staples` (each judged on its own against current stock). It is 0
+  once the human market has closed.

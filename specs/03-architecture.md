@@ -77,6 +77,20 @@ export type GameState = {
 };
 ```
 
+**Refinements additions (save version 2):**
+
+```ts
+desk: { …; rescue: { strip: boolean; staples: boolean }; stripSamples: number[] };
+log: LogEntry[];   // LogEntry gains `variant?: number` (index into the message pool)
+rngState: RngState; // STREAM_NAMES gains 'messages', appended LAST so the other streams keep their seeds
+```
+
+- `GameState.version` and `SAVE_VERSION` become `2`. `MIGRATIONS[1]` adds `desk.rescue = { strip: false, staples:
+  false }`, `desk.stripSamples = []` and `rngState.messages` (derived from `seed` exactly as `seedStreams` would), and
+  sets `version: 2`.
+- `stripSamples` is pushed once per whole game second in the stage-1 systems (while the human market is open) and
+  trimmed to `STRIP_SAMPLE_COUNT`.
+
 - **Prestige** (`{ folds: number; perks: Record<FoldPerkId, number>; runs: number }`) is **not** part of `GameState`. It
   is passed into `createInitialState` and saved under its own key.
 - **Mutation in the hot path:** `tick` and `dispatch` mutate the state they receive, for speed. Callers that need
@@ -93,8 +107,11 @@ export type EngineEvent =
   | { kind: 'log'; message: MessageId; params?: Record<string, string | number> } | { kind: 'ending' };
 ```
 
+**Selectors** (pure, in `src/engine/views.ts`, read by the view model): `panelBadges(state)`
+(`01-game-design.md` §10.1) and `stageObjective(state)` (§4.0).
+
 **`tick` order:**
-1. Stage 1 systems, if the phase is `desk` or `station`.
+1. Stage 1 systems, if the phase is `desk` or `station` (the soft-lock rescue runs here, `desk` only).
 2. Stage 2 systems, if the phase is `station` or later and the system is still running.
 3. Belt systems.
 4. Cosmos systems.
@@ -105,7 +122,10 @@ export type EngineEvent =
 Systems early-return when their phase is inactive.
 
 **Commands** form a discriminated union:
-- `press`, `setPrice`, `buyStrip`, `setAutoBuy`, `fillOrder`, `buyCampaign`, `buyPress`;
+- `press`, `setPrice`, `buyStrip`, `setAutoBuy`, `fillOrder`, `buyCampaign`, `buyPress`, `buyAiAgent`;
+- `noteGlitch`: the UI dispatches it after a glitch at stages 2 and 3. The engine appends `msg-glitch-advisory` (variant
+  from the `messages` stream) and emits it as a `log` event; the UI shows that line as the Advisory toast. It returns
+  `err({ reason: 'locked' })` outside `station` and `belt`;
 - `commitForecast`, `buyUpgrade`, `buyMandate`, `acquireSupplier`;
 - `build` (`structure`, `qty`), `bindRegion`;
 - `chooseEnding`, `buyFoldPerk`, `beginAgain`.

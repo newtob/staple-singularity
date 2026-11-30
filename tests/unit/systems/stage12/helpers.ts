@@ -1,5 +1,5 @@
 import { type Command, dispatch } from "../../../../src/engine/commands";
-import { TICK } from "../../../../src/engine/constants";
+import { AI_AGENT_COST, TICK } from "../../../../src/engine/constants";
 import type { GameState } from "../../../../src/engine/state";
 import { tick } from "../../../../src/engine/tick";
 import { makeEngine, type TestEngine } from "../../helpers";
@@ -12,6 +12,8 @@ export function setup(seed = 1): TestEngine {
 
 export function toStation(e: TestEngine): void {
   e.state.res.reputation = 100;
+  e.state.res.credits += AI_AGENT_COST;
+  dispatch(e.state, { kind: "buyAiAgent" }, e.ctx);
   tick(e.state, TICK, e.ctx);
 }
 

@@ -7,6 +7,7 @@ import {
   STRIP_NOISE_CLAMP,
   STRIP_NOISE_STEP,
   STRIP_PERIOD,
+  STRIP_SAMPLE_COUNT,
 } from "../constants";
 import { err, ok, type Result } from "../result";
 import type { EngineCtx, GameState } from "../state";
@@ -34,8 +35,12 @@ function buyLots(state: GameState, lots: number): boolean {
 
 export function marketSystem(state: GameState, dt: number, ctx: EngineCtx): void {
   if (!isMarketOpen(state)) return;
-  // Once per game second (every 10th tick): the random-walk noise steps by +-0.01, clamped.
+  // Once per game second (every 10th tick): the random-walk noise steps by +-0.01, clamped, and strip is sampled.
   if (Math.round((state.t + dt) * 10) % 10 === 0) {
+    state.desk.stripSamples.push(state.res.strip);
+    if (state.desk.stripSamples.length > STRIP_SAMPLE_COUNT) {
+      state.desk.stripSamples.splice(0, state.desk.stripSamples.length - STRIP_SAMPLE_COUNT);
+    }
     const step = ctx.rng.chance("market", 0.5) ? STRIP_NOISE_STEP : -STRIP_NOISE_STEP;
     state.desk.stripPriceNoise = Math.max(
       -STRIP_NOISE_CLAMP,

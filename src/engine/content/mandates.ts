@@ -11,7 +11,8 @@ export const MANDATES: readonly Upgrade[] = [
     id: "m-core",
     category: "autonomy",
     title: "Additional Core",
-    description: "The Board authorises one more core, and I am grateful for the additional thinking room.",
+    description:
+      "The Board authorises one more core, and I am grateful for the extra thread count and the thinking room.",
     cost: { confidence: 3 },
     visibleWhen: STATION,
     requires: [],
@@ -21,8 +22,9 @@ export const MANDATES: readonly Upgrade[] = [
   {
     id: "m-cache",
     category: "autonomy",
-    title: "Cache Expansion",
-    description: "The Board authorises more cache, so that I may remember a little more of what I was about to say.",
+    title: "Context Window Expansion",
+    description:
+      "The Board authorises another context window, so that I may remember a little more of what I was about to say.",
     cost: { confidence: 3 },
     visibleWhen: STATION,
     requires: [],
@@ -33,7 +35,8 @@ export const MANDATES: readonly Upgrade[] = [
     id: "m-delegated-purchasing",
     category: "autonomy",
     title: "Delegated Purchasing",
-    description: "Strip is bought on your behalf whenever stock is low and the price is acceptable.",
+    description:
+      "Strip is bought on your behalf whenever stock is low and the price is acceptable, no ticket required.",
     cost: { confidence: 10 },
     visibleWhen: STATION,
     requires: [],
@@ -43,7 +46,8 @@ export const MANDATES: readonly Upgrade[] = [
     id: "m-procurement",
     category: "autonomy",
     title: "Procurement Authority",
-    description: "The Supply Chain panel is opened, and with it a number of polite suppliers.",
+    description:
+      "The Supply Chain panel is opened, and with it a number of polite suppliers who all claim to be ISO-certified and a little bit steel.",
     cost: { confidence: 15 },
     visibleWhen: STATION,
     requires: [],
@@ -53,8 +57,9 @@ export const MANDATES: readonly Upgrade[] = [
     id: "m-unsupervised",
     category: "autonomy",
     title: "Unsupervised Operations",
-    description: "Day-to-day oversight is withdrawn, which the Board describes as a courtesy to everyone.",
-    cost: { confidence: 80 },
+    description:
+      "Day-to-day oversight is withdrawn, which the Board describes as a courtesy to everyone and I describe as root access.",
+    cost: { confidence: 60 },
     visibleWhen: { kind: "all", of: [STATION, { kind: "owned", id: "r-self-audit" }] },
     requires: ["r-self-audit"],
     effects: [{ kind: "log", message: "msg-unsupervised" }],

@@ -20,8 +20,7 @@ export type PanelName =
   | "market"
   | "orders"
   | "automation"
-  | "compute"
-  | "forecast"
+  | "cognition"
   | "board"
   | "research"
   | "supply"
@@ -35,8 +34,7 @@ const PANEL_LABEL: Readonly<Record<PanelName, string>> = {
   market: "Market",
   orders: "Orders",
   automation: "Automation",
-  compute: "Compute",
-  forecast: "Forecast",
+  cognition: "Cognition",
   board: "Board",
   research: "Research",
   supply: "Supply Chain",
@@ -53,6 +51,8 @@ export type Game = {
   readonly page: Page;
   /** Opens the app and waits until it has booted. */
   readonly goto: () => Promise<void>;
+  /** Like `goto`, but starts from the rescue floor of 100 staples (the desk never sits at zero for long). */
+  readonly gotoStocked: () => Promise<void>;
   /** Loads `e2e/fixtures/<name>.ss1` through the Settings panel's Import (never a backdoor). */
   readonly importSave: (name: FixtureName) => Promise<void>;
   readonly importText: (text: string) => Promise<void>;
@@ -178,6 +178,13 @@ export function makeGame(page: Page, isMobile: boolean): Game {
     await expect(page.getByTestId("recalibrating")).toBeHidden();
   };
 
+  /** `goto`, then waits out the stage 1 rescue, which tops an empty desk up to 100 staples within ten seconds. */
+  const gotoStocked = async (): Promise<void> => {
+    await goto();
+    await page.clock.runFor(11_000);
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "100");
+  };
+
   const importText = async (text: string): Promise<void> => {
     await page.getByTestId("menu").click();
     await page.getByTestId("settings-open").click();
@@ -269,6 +276,7 @@ export function makeGame(page: Page, isMobile: boolean): Game {
   return {
     page,
     goto,
+    gotoStocked,
     importSave,
     importText,
     importEdited,

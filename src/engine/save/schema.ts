@@ -13,7 +13,7 @@ import {
 import { STREAM_NAMES } from "../rng";
 import type { GameState, Prestige } from "../state";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const PRESTIGE_VERSION = 1;
 
 const num = z.number();
@@ -39,7 +39,7 @@ const ForecastStateSchema = z.object({
 });
 
 export const GameStateSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   seed: num,
   rngState: z.record(z.enum(STREAM_NAMES), num),
   t: num,
@@ -60,6 +60,8 @@ export const GameStateSchema = z.object({
     nextOrderIn: num,
     nextOrderId: num,
     autoBuy: z.object({ threshold: num, maxPrice: num }),
+    rescue: z.object({ strip: z.boolean(), staples: z.boolean() }),
+    stripSamples: z.array(num),
   }),
   station: z.object({
     forecast: ForecastStateSchema,
@@ -76,7 +78,14 @@ export const GameStateSchema = z.object({
     edges: z.array(z.object({ a: num, b: num, length: num })),
     bound: z.array(num),
   }),
-  log: z.array(z.object({ t: num, message: MessageIdSchema, params: z.union([params, z.undefined()]).optional() })),
+  log: z.array(
+    z.object({
+      t: num,
+      message: MessageIdSchema,
+      params: z.union([params, z.undefined()]).optional(),
+      variant: z.union([num.int().nonnegative(), z.undefined()]).optional(),
+    }),
+  ),
   ending: z.object({ choice: z.enum(["loop", "letGo"]).optional() }),
   play: z.object({ activeSeconds: num, glitchElapsedMs: num }),
 });

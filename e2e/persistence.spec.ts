@@ -35,25 +35,25 @@ async function storedStaples(page: Page): Promise<number | undefined> {
 
 test.describe("persistence", () => {
   test("the game autosaves, and a reload keeps the count", async ({ game, page }) => {
-    await game.goto();
+    await game.gotoStocked();
     await press(page, 5);
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "5");
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "105");
     expect(await storedStaples(page)).toBeUndefined();
 
     // Autosave runs every 25 game seconds. The fake clock gets there without a real 26 s wait.
     await game.fastForward(26);
-    await expect.poll(() => storedStaples(page)).toBe(5);
+    await expect.poll(() => storedStaples(page)).toBe(105);
 
     await page.reload();
     await expect(page.getByTestId("app-root")).toBeVisible();
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "5");
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "105");
     await expect(page.getByTestId("strip-count")).toHaveAttribute("data-value", "995");
   });
 
   test("an export can be imported again after everything is wiped", async ({ game, page }) => {
-    await game.goto();
+    await game.gotoStocked();
     await press(page, 7);
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "7");
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "107");
 
     await game.openSettings();
     await page.getByTestId("export").click();
@@ -64,18 +64,18 @@ test.describe("persistence", () => {
     await page.getByTestId("wipe-all-confirm").click();
     await expect(page.getByTestId("wipe-all-confirm")).toBeHidden();
     await game.closeOverlays();
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "0");
+    await expect(page.getByTestId("strip-count")).toHaveAttribute("data-value", "1000");
 
     await game.openSettings();
     await page.getByTestId("import-text").fill(exported);
     await page.getByTestId("import-submit").click();
     await expect(page.getByTestId("settings-sheet")).toBeHidden();
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "7");
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "107");
     await expect(page.getByTestId("strip-count")).toHaveAttribute("data-value", "993");
   });
 
   test("garbage input raises a Fault and changes nothing", async ({ game, page }) => {
-    await game.goto();
+    await game.gotoStocked();
     await press(page, 3);
     await game.openSettings();
     await page.getByTestId("import-text").fill("SS1:this-is-not-a-save");
@@ -86,14 +86,14 @@ test.describe("persistence", () => {
     await expect(toast).toContainText("could not be imported");
     await expect(page.getByTestId("settings-sheet")).toBeVisible();
     await game.closeOverlays();
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "3");
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "103");
 
     await game.openSettings();
     await page.getByTestId("import-text").fill("not even the prefix");
     await page.getByTestId("import-submit").click();
     await expect(page.locator("[data-sonner-toast]").filter({ hasText: "Fault" }).first()).toBeVisible();
     await game.closeOverlays();
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "3");
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "103");
   });
 
   test("time away is made up on load, with a notice", async ({ game, page }) => {

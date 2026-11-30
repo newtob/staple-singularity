@@ -209,6 +209,10 @@
   min-height: 0;
   overflow: auto;
 }
+/* Content never shrinks; the Log (margin-top: auto) sits at the bottom of short pages and follows long ones. */
+.gmain > * {
+  flex-shrink: 0;
+}
 .card-t {
   margin: 0;
   font: 500 0.8125rem var(--font-sans-stack);
