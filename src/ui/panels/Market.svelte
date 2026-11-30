@@ -67,23 +67,6 @@
     </div>
 
     <div class="flex flex-col gap-2 border-t pt-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-col">
-          <span class="text-[0.6875rem] tracking-wider text-muted-foreground uppercase">Campaign level</span>
-          <span class="text-lg font-medium tabular-nums">{market.campaignLevel}</span>
-        </div>
-        <Button
-          data-testid="buy-campaign"
-          disabled={m.res.credits < market.campaignCost}
-          onclick={() => act({ kind: "buyCampaign" }, "credits")}
-        >
-          Run campaign · {cr(market.campaignCost)}
-        </Button>
-      </div>
-      <p class="text-xs text-muted-foreground">Each campaign shortens the time between new orders.</p>
-    </div>
-
-    <div class="flex flex-col gap-2 border-t pt-3">
       <h3 class="card-t">Auto-buy</h3>
       {#if market.autoBuy.isUnlocked}
         <div class="grid grid-cols-2 gap-2">

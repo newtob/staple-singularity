@@ -2,6 +2,8 @@
  * The panel view model: plain, readonly data derived from the engine state about ten times a second. Panels read
  * this and dispatch commands; they never touch `GameState`. Everything engine-shaped arrives through the adapter.
  */
+
+import { AI_AGENT_COST } from "../engine/constants";
 import {
   ALL_UPGRADES,
   attritionChance,
@@ -135,6 +137,14 @@ export type PanelModel = {
     readonly isDispatchClerk: boolean;
     readonly autoBuy: { readonly isUnlocked: boolean; readonly threshold: number; readonly maxPrice: number };
     readonly repGate: number;
+  };
+  /** The Buy AI Agent card on the Desk (the stage 1 exit). */
+  readonly aiAgent: {
+    readonly cost: number;
+    readonly gate: number;
+    readonly reputation: number;
+    readonly isGateReached: boolean;
+    readonly isAffordable: boolean;
   };
   readonly compute: {
     readonly cycles: number;
@@ -311,6 +321,13 @@ export function buildModel(state: GameState, prestige: Prestige, history: Histor
         maxPrice: desk.autoBuy.maxPrice,
       },
       repGate: REP_GATE,
+    },
+    aiAgent: {
+      cost: AI_AGENT_COST,
+      gate: REP_GATE,
+      reputation: state.res.reputation,
+      isGateReached: state.res.reputation >= REP_GATE,
+      isAffordable: state.res.credits >= AI_AGENT_COST,
     },
     compute: {
       cycles: state.res.cycles,

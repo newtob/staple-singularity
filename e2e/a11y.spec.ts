@@ -28,8 +28,7 @@ test.describe("accessibility", () => {
   }
 
   test("Tab reaches the press button, and Space presses a staple", async ({ game, page, browserName }) => {
-    await game.goto();
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "0");
+    await game.gotoStocked();
 
     // Safari and WebKit on macOS skip buttons with a plain Tab (Option+Tab reaches them).
     const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
@@ -47,16 +46,18 @@ test.describe("accessibility", () => {
       }
     });
     await page.keyboard.press("Space");
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "1");
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "101");
   });
 
   test("Space inside the price field does not press a staple", async ({ game, page }) => {
-    await game.goto();
+    await game.gotoStocked();
+    await game.openPanel("orders");
     const price = page.getByTestId("price-input");
     await price.focus();
     await page.keyboard.press("Space");
     await game.waitForTicks(5);
-    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "0");
+    await game.openPanel("desk");
+    await expect(page.getByTestId("staples-count")).toHaveAttribute("data-value", "100");
   });
 
   test("the log is a polite live region", async ({ game, page }) => {

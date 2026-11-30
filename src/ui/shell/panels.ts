@@ -7,7 +7,6 @@ import RiFileList3Line from "remixicon-svelte/icons/file-list-3-line";
 import RiFlashlightLine from "remixicon-svelte/icons/flashlight-line";
 import RiFlaskLine from "remixicon-svelte/icons/flask-line";
 import RiGlobalLine from "remixicon-svelte/icons/global-line";
-import RiLineChartLine from "remixicon-svelte/icons/line-chart-line";
 import RiPlanetLine from "remixicon-svelte/icons/planet-line";
 import RiScalesLine from "remixicon-svelte/icons/scales-line";
 import RiStore2Line from "remixicon-svelte/icons/store-2-line";
@@ -21,8 +20,7 @@ export type PanelId =
   | "market"
   | "orders"
   | "automation"
-  | "compute"
-  | "forecast"
+  | "cognition"
   | "board"
   | "research"
   | "supply"
@@ -43,8 +41,7 @@ export const PANELS: readonly PanelDef[] = [
   { id: "market", label: "Market", unlocksAt: 1, icon: RiStore2Line },
   { id: "orders", label: "Orders", unlocksAt: 1, icon: RiFileList3Line },
   { id: "automation", label: "Automation", unlocksAt: 1, icon: RiEqualizerLine },
-  { id: "compute", label: "Compute", unlocksAt: 2, icon: RiCpuLine },
-  { id: "forecast", label: "Forecast", unlocksAt: 2, icon: RiLineChartLine },
+  { id: "cognition", label: "Cognition", unlocksAt: 2, icon: RiCpuLine },
   { id: "board", label: "Board", unlocksAt: 2, icon: RiScalesLine },
   { id: "research", label: "Research", unlocksAt: 2, icon: RiFlaskLine },
   { id: "supply", label: "Supply Chain", unlocksAt: 2, icon: RiTruckLine },
