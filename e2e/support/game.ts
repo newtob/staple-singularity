@@ -169,8 +169,12 @@ export function makeGame(page: Page, isMobile: boolean): Game {
 
   const goto = async (): Promise<void> => {
     await installClock();
-    await page.goto("/");
-    await expect(page.getByTestId("app-root")).toBeVisible();
+    // The `load` event can stall on a deployed site, and the app-root check below is the real readiness signal, so
+    // wait for `domcontentloaded` only. A connection that hangs or times out is retried once on a short timeout, so
+    // one stalled request does not use up the whole test timeout.
+    const attempt = (): Promise<unknown> => page.goto("/", { waitUntil: "domcontentloaded", timeout: 20_000 });
+    await attempt().catch(attempt);
+    await expect(page.getByTestId("app-root")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("recalibrating")).toBeHidden();
   };
 

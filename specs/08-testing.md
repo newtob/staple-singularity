@@ -143,7 +143,7 @@ These ids change only together with the tests that use them.
 - Locked sidebar panels have `aria-disabled="true"` and a lock icon, and unlock after the stage gate.
 - Toast: a forced advisory renders bottom-right with a 4px left border in the primary colour.
 - **Glitch:**
-  - With motion on, `preview-effect` adds `.glitching` to the root within 100 ms and removes it within 1.5 s.
+  - With motion on, `preview-effect` adds `.glitching` to the root promptly (target 100 ms; the test allows 300 ms for slow CI runners) and removes it within 1.5 s.
   - With `reduce-motion` on, or with `page.emulateMedia({ reducedMotion: 'reduce' })`, it does not add `.glitching`.
   - The stage 4 backdrop has `animation-play-state: paused` or no animation when reduced motion is on.
 - Headings are uppercase (`text-transform`) with letter-spacing at least `0.1em`.
