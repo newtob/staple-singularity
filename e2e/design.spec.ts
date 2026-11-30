@@ -115,7 +115,7 @@ test.describe("sidebar gates", () => {
   test("locked panels are aria-disabled with a lock icon, and open after the stage gate", async ({ game, page }) => {
     await game.importEdited("desk-rep99", { res: { credits: 500 } });
     // The desktop sidebar and the mobile bottom bar both carry Research; the sidebar also carries Compute.
-    const locked = game.isMobile ? page.getByTestId("bottom-nav-research") : page.getByTestId("sidebar-compute");
+    const locked = game.isMobile ? page.getByTestId("bottom-nav-research") : page.getByTestId("sidebar-cognition");
     await expect(locked).toHaveAttribute("aria-disabled", "true");
     await expect(locked.getByLabel("Locked")).toBeVisible();
 
