@@ -21,8 +21,8 @@ Correct any "stables" typo to "staples" in specs and copy.
    - UI (A, B, C, G): badges, top bar, Orders and merged-tab moves, layout.
    - Narrative and copy (D, F, H, I): AI Agent, Board text, Stage 2 goal, the 20 forecast and 20 glitch lines.
    - Tests and sim (J): `just sim` targets, e2e updates.
-5. Merge each wave and run the gates (`just ci`, and `just e2e` for UI work). Fix failures by sending Sonnet back
-   with the failing output, not by hand-writing the implementation.
+5. Merge each wave
+6. After implementation ask Sonnet to run and validate the gates (`just ci`, and `just e2e` for UI work). Sonnet should return successful output, but if successful output is not provided send Sonnet back to validate and fix any issues.
 
 **Opus does not:** write feature code or copy itself, except trivial merge-conflict fixes and spec edits.
 

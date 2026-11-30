@@ -63,6 +63,15 @@ flowchart LR
 | 4 | T10, T11 |
 | 5 | T12, T13, then T14 |
 
+**Refinements pass** (`tasks/refinements.md`, integration branch `integration/refinements`):
+
+| Wave | Tasks |
+|---|---|
+| R1 | T15 Engine refinements |
+| R2 | T16 Copy, T17 Shell UI, T18 Panels UI (in parallel) |
+| R3 | T19 Pacing retune |
+| R4 | T20 Gates: validate and fix |
+
 Tasks in the same wave own disjoint paths, and each task file lists the paths it owns. If a task needs to change a file it
 does not own, it stops and reports the needed change instead of making it.
 
