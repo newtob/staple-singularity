@@ -8,6 +8,7 @@
   import { BRAND } from "$lib/about";
   import { Button } from "$lib/components/ui/button";
   import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
+  import { cr } from "$lib/format/use-format.svelte";
   import { game } from "$lib/game.svelte";
   import Eye from "./Eye.svelte";
   import { notify } from "./notify";
@@ -42,6 +43,9 @@
     </div>
   </div>
   <div class="banner order-3 w-full md:order-none md:w-auto" data-testid="mission-clock">{clock}</div>
+  <div class="order-2 ml-auto text-sm font-medium tabular-nums md:order-none md:ml-0" data-testid="topbar-credits">
+    {cr(game.model.res.credits)}
+  </div>
   <DropdownMenu.Root>
     <DropdownMenu.Trigger data-testid="menu">
       {#snippet child({ props })}

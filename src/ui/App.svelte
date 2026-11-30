@@ -14,6 +14,7 @@
   import BottomNav from "$lib/shell/BottomNav.svelte";
   import Header from "$lib/shell/Header.svelte";
   import { notify } from "$lib/shell/notify";
+  import Objective from "$lib/shell/Objective.svelte";
   import PanelView from "$lib/shell/PanelView.svelte";
   import { isUnlocked, PANELS } from "$lib/shell/panels";
   import Sidebar from "$lib/shell/Sidebar.svelte";
@@ -26,8 +27,6 @@
     return def !== undefined && isUnlocked(def, stage) ? def.id : "desk";
   });
 
-  const ADVISORY = "A momentary irregularity was noted. Please disregard.";
-
   onMount(() => game.start());
 
   $effect(() => {
@@ -37,7 +36,12 @@
   function onGlitch(s: Stage): void {
     // Stage 4 never explains.
     if (s === 2 || s === 3) {
-      notify("advisory", ADVISORY);
+      if (game.dispatch({ kind: "noteGlitch" }).ok) {
+        const line = game.view.log.at(-1);
+        if (line !== undefined) {
+          notify("advisory", line.text);
+        }
+      }
     }
   }
 
@@ -77,6 +81,7 @@
           <Skeleton class="h-3 w-2/3" />
         </div>
       {:else}
+        <Objective />
         {#if game.view.phase === "epilogue"}
           <Observatory />
         {:else}

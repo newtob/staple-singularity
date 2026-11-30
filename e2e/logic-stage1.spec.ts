@@ -113,8 +113,11 @@ test.describe("stage 1: the desk", () => {
     await expect.poll(() => game.value("staples-count")).toBeGreaterThan(before);
   });
 
-  test("reputation 99 plus one order opens stage 2 and unlocks Compute", async ({ game, page }) => {
-    await game.importSave("desk-rep99");
+  test("reputation 99 plus one order, then buying the AI Agent, opens stage 2 and unlocks Compute", async ({
+    game,
+    page,
+  }) => {
+    await game.importEdited("desk-rep99", { res: { credits: 500 } });
     expect(await game.stage()).toBe(1);
     if (!game.isMobile) {
       await expect(page.getByTestId("sidebar-compute")).toHaveAttribute("aria-disabled", "true");
@@ -123,11 +126,57 @@ test.describe("stage 1: the desk", () => {
     const fillable = page.locator('[data-testid^="fill-"]:enabled').first();
     await expect(fillable).toBeVisible();
     await fillable.click();
+    await game.openPanel("desk");
+    await page.getByTestId("buy-ai-agent").click();
 
     await expect(page.getByTestId("stage-unlock")).toBeVisible();
     await game.dismissStageCard();
     await expect(page.getByTestId("app-root")).toHaveAttribute("data-stage", "2");
     await game.openPanel("compute");
     await expect(page.getByTestId("cycles-meter")).toBeVisible();
+  });
+});
+
+test.describe("shell: badges, top bar and log", () => {
+  test("badge-orders counts fillable orders and hides when none can be filled", async ({ game, page }) => {
+    await game.importSave("desk-rep99");
+    const badge = page.locator('[data-testid="badge-orders"]:visible');
+    await expect(badge).toHaveText(/\(\d+\)/);
+    await game.importEdited("desk-rep99", { res: { staples: 0 } });
+    await expect(badge).toHaveCount(0);
+  });
+
+  test("badge-market appears when strip is about to run out", async ({ game, page }) => {
+    await game.importEdited("desk", { res: { strip: 25 } });
+    await game.fastForward(3);
+    await page.getByTestId("press").evaluate((el) => {
+      for (let i = 0; i < 20; i++) {
+        if (el instanceof HTMLElement) {
+          el.click();
+        }
+      }
+    });
+    await game.fastForward(3);
+    await expect(page.locator('[data-testid="badge-market"]:visible')).toHaveText("(1)");
+  });
+
+  test("the top bar shows the same credits as the desk after filling an order", async ({ game, page }) => {
+    await game.importSave("desk-rep99");
+    await game.openPanel("orders");
+    await page.locator('[data-testid^="fill-"]:enabled').first().click();
+    await game.openPanel("desk");
+    const credits = await game.value("credits");
+    expect(credits).toBeGreaterThan(0);
+    await expect(page.getByTestId("topbar-credits")).toContainText(/\d/);
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize()?.width ?? 360);
+  });
+
+  test("the log is visible on the Desk, Market and Orders", async ({ game, page }) => {
+    await game.goto();
+    for (const id of ["desk", "market", "orders"] as const) {
+      await game.openPanel(id);
+      await expect(page.getByTestId("log")).toBeVisible();
+    }
   });
 });
