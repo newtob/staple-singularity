@@ -321,8 +321,8 @@ const COMPUTE: readonly Upgrade[] = [
   {
     id: "u-cache-lines",
     category: "compute",
-    title: "Wider Cache Lines",
-    description: "The cache holds half again as many cycles before it begins to overflow politely.",
+    title: "Wider Context Windows",
+    description: "Each context window holds half again as many cycles before it begins to overflow politely.",
     cost: { cycles: 200 },
     visibleWhen: stationAnd(),
     requires: [],
@@ -331,8 +331,8 @@ const COMPUTE: readonly Upgrade[] = [
   {
     id: "u-cache-lines-two",
     category: "compute",
-    title: "Deeper Cache Lines",
-    description: "The cache is deepened once more, and remembers a good deal.",
+    title: "Deeper Context Windows",
+    description: "The context windows are deepened once more, and I now remember what I was about to forget.",
     cost: { cycles: 900, insight: 40 },
     visibleWhen: stationAnd(insight(20)),
     requires: ["u-cache-lines"],

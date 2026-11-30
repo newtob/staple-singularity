@@ -207,7 +207,7 @@ describe("tick and phases", () => {
     for (let i = 0; i < 10; i++) tick(state, TICK, ctx);
     expect(state.t).toBeCloseTo(1);
     // Strip starts at 1000, so only the staples top-up (stock 0) opens an episode.
-    expect(events).toEqual([{ kind: "log", message: "msg-rescue-staples" }]);
+    expect(events).toEqual([{ kind: "log", message: "msg-rescue-staples", variant: expect.any(Number) }]);
   });
 
   it("moves desk to station on buyAiAgent, adding the base core, and not on reputation alone", () => {
@@ -298,8 +298,8 @@ describe("scripted runs", () => {
 
   it("matches the golden hash for seed 42 and its 2000-command log", () => {
     // Update this value in the same PR as any intentional engine or balance change, and explain why.
-    // Refinements wave 1: v2 state (rescue top-up, strip samples, the messages stream, buyAiAgent, noteGlitch).
-    expect(runWithPrestige(42, scriptedCommands(42, 2000))).toBe("b5e5d5d9");
+    // Refinements wave 2: message variants draw from the messages stream. Refinements wave 1: v2 state (rescue top-up, strip samples, the messages stream, buyAiAgent, noteGlitch).
+    expect(runWithPrestige(42, scriptedCommands(42, 2000))).toBe("7d6f93c0");
   });
 
   it("leaves the state unchanged when ending and region commands are refused", () => {

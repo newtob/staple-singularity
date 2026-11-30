@@ -31,7 +31,7 @@ export const LABELS: Readonly<Record<LabelId, Label>> = {
   insight: { long: "Insight", short: "ins" },
   confidence: { long: "Board Confidence", short: "conf" },
   cores: { long: "Cores", short: "cores" },
-  cache: { long: "Cache", short: "cache" },
+  cache: { long: "Context Windows", short: "ctx" },
   ore: { long: "Ore", short: "ore" },
   power: { long: "Power", short: "MW" },
   stored: { long: "Stored Power", short: "MW·s" },

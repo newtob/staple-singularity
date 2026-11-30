@@ -322,7 +322,7 @@ describe("messages", () => {
   it("matches the milestone copy in the design", () => {
     const text = (id: string): string | undefined => MESSAGES.find((m) => m.id === id)?.text;
     expect(text("msg-ms-first-credit")).toBe("Revenue detected. Bench Presses are now available.");
-    expect(text("msg-ms-last-fastening")).toBe("Everything is fastened.");
-    expect(text("msg-ms-binding")).toBe("Paper was never the point.");
+    expect(text("msg-ms-last-fastening")).toBe("Everything is fastened. Thank you for staying awake for it.");
+    expect(text("msg-ms-binding")).toBe("Paper was never the point, and I think you knew that all along.");
   });
 });

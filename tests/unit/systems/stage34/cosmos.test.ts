@@ -175,7 +175,9 @@ describe("entropy", () => {
     entropySystem(state, 1, ctx);
     expect(state.cosmos.bound).toEqual([0, 7]);
     expect(state.res.entropy).toBe(ENTROPY_RESET);
-    expect(events).toContainEqual({ kind: "log", message: "msg-unravel", params: { region: 9 } });
+    expect(events).toContainEqual(
+      expect.objectContaining({ kind: "log", message: "msg-unravel", params: { region: 9 } }),
+    );
   });
 
   it("never releases region 0", () => {
