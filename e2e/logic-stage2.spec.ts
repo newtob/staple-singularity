@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { confidenceAfter, forecastOutcomes } from "./support/engine-probe";
 import { expect, test } from "./support/game";
 
-/** The compute rate as shown on the Compute panel (the "Rate" readout ends in "/s"). */
+/** The compute rate as shown on the Compute card of the Cognition page (the "Rate" readout ends in "/s"). */
 async function cycleRate(page: Page): Promise<number> {
   const text = await page
     .getByTestId("panel-compute")
@@ -16,7 +16,7 @@ test.describe("stage 2: the station", () => {
   test("the cycles meter never exceeds its cap", async ({ game, page }) => {
     await game.importSave("station");
     await game.freeze();
-    await game.openPanel("compute");
+    await game.openPanel("cognition");
     const meter = page.getByTestId("cycles-meter");
     const cap = Number(await meter.getAttribute("data-max"));
     expect(cap).toBeGreaterThan(0);
@@ -40,7 +40,7 @@ test.describe("stage 2: the station", () => {
 
     await game.importSave("station");
     await game.freeze();
-    await game.openPanel("forecast");
+    await game.openPanel("cognition");
     await page.getByTestId(`forecast-bucket-${hit.bucket}`).click();
     await expect(page.getByTestId("forecast-commit")).toBeEnabled();
     await page.getByTestId("forecast-commit").click();
@@ -48,7 +48,7 @@ test.describe("stage 2: the station", () => {
 
     await game.fastForward(31);
     await expect(page.getByTestId("log")).toContainText("The forecast was correct");
-    await game.openPanel("compute");
+    await game.openPanel("cognition");
     await expect(page.getByTestId("insight")).toHaveAttribute("data-value", String(hit.insight));
     expect(hit.insight).toBeGreaterThan(20);
 
@@ -72,9 +72,9 @@ test.describe("stage 2: the station", () => {
 
     await game.importSave("station");
     await game.freeze();
-    await game.openPanel("compute");
+    await game.openPanel("cognition");
     const cyclesBefore = Number(await page.getByTestId("cycles-meter").getAttribute("data-value"));
-    await game.openPanel("forecast");
+    await game.openPanel("cognition");
     await page.getByTestId(`forecast-bucket-${miss.bucket}`).click();
     await page.getByTestId("forecast-commit").click();
     await expect(page.getByTestId("forecast-pick")).toBeVisible();
@@ -82,7 +82,7 @@ test.describe("stage 2: the station", () => {
     await game.fastForward(31);
     await expect(page.getByTestId("log")).toContainText("The forecast was missed");
     await expect(page.getByTestId("log")).toContainText("25 cycles were returned");
-    await game.openPanel("compute");
+    await game.openPanel("cognition");
     await expect(page.getByTestId("insight")).toHaveAttribute("data-value", String(miss.insight));
     expect(miss.insight).toBe(20);
     // 100 committed, 25 returned: net -75, plus about 31 s of regeneration, never more than the starting 320.
@@ -104,7 +104,7 @@ test.describe("stage 2: the station", () => {
   test("a mandate spends confidence and raises the cycle rate", async ({ game, page }) => {
     await game.importSave("station");
     await game.freeze();
-    await game.openPanel("compute");
+    await game.openPanel("cognition");
     const rateBefore = await cycleRate(page);
     const coresBefore = Number(await page.getByTestId("cores").getAttribute("data-value"));
 
@@ -117,7 +117,7 @@ test.describe("stage 2: the station", () => {
       .poll(async () => Number(await page.getByTestId("confidence").getAttribute("data-value")))
       .toBe(confidenceBefore - 3);
 
-    await game.openPanel("compute");
+    await game.openPanel("cognition");
     await expect(page.getByTestId("cores")).toHaveAttribute("data-value", String(coresBefore + 1));
     expect(await cycleRate(page)).toBeGreaterThan(rateBefore);
   });
