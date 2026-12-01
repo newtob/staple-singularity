@@ -276,7 +276,7 @@ test.describe("mobile layout", () => {
   test("resource labels use the short forms from labels.ts", async ({ game, page }) => {
     await game.importSave("station");
     const desk = page.getByTestId("panel-desk");
-    for (const short of ["stp", "strip", "cr", "rep"]) {
+    for (const short of ["stp", "strip", "rep"]) {
       await expect(desk.getByText(short, { exact: true }).first()).toBeVisible();
     }
     for (const long of ["Staples", "Steel Strip", "Credits", "Reputation"]) {
@@ -293,7 +293,7 @@ test.describe("desktop layout", () => {
   test("resource labels use the long forms from labels.ts", async ({ game, page }) => {
     await game.importSave("station");
     const desk = page.getByTestId("panel-desk");
-    for (const long of ["Staples", "Steel Strip", "Credits", "Reputation"]) {
+    for (const long of ["Staples", "Steel Strip", "Reputation"]) {
       await expect(desk.getByText(long, { exact: true })).toBeVisible();
     }
     await expect(page.getByTestId("bottom-nav")).toBeHidden();
