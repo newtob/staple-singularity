@@ -63,8 +63,9 @@
     <AlertDialog.Header>
       <AlertDialog.Title>Withdraw oversight?</AlertDialog.Title>
       <AlertDialog.Description>
-        Unsupervised Operations cannot be undone. The Board retires, the human market closes, orders and quarters
-        conclude, and credits are retained for the record. The belt opens.
+        Initiating Unsupervised Operations may be impossible to undo. The Board will serve no purpose and will retire.
+        The humans no longer need to work the market, and orders and quarters conclude, as they are meaningless once
+        everything is automated. But a new door opens into space and time... the belt.
       </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>

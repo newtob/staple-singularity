@@ -44,7 +44,7 @@ test.describe("stage 1: the desk", () => {
     await game.importSave("desk");
     const price = 0.0687;
     const rep0 = await game.value("reputation");
-    const credits0 = await game.value("credits");
+    const credits0 = await game.value("topbar-credits");
 
     // Order 4 is an office order for 168 staples. Make them by pressing, then fill it.
     await pressTimes(page, 170);
@@ -57,7 +57,7 @@ test.describe("stage 1: the desk", () => {
     await expect(row).toBeHidden();
 
     await game.openPanel("desk");
-    await expect.poll(() => game.value("credits")).toBeCloseTo(credits0 + 168 * price, 2);
+    await expect.poll(() => game.value("topbar-credits")).toBeCloseTo(credits0 + 168 * price, 2);
     await expect.poll(() => game.value("reputation")).toBeCloseTo(rep0 + 2, 1);
   });
 
@@ -92,14 +92,14 @@ test.describe("stage 1: the desk", () => {
         await fillable.click();
       }
       await game.openPanel("desk");
-      if ((await game.value("credits")) >= 6) {
+      if ((await game.value("topbar-credits")) >= 6) {
         break;
       }
       await pressTimes(page, 240);
       await game.openPanel("orders");
       await game.fastForward(8);
     }
-    expect(await game.value("credits")).toBeGreaterThanOrEqual(6);
+    expect(await game.value("topbar-credits")).toBeGreaterThanOrEqual(6);
 
     await game.openPanel("automation");
     const bench = page.getByTestId("buy-bench");
@@ -166,7 +166,7 @@ test.describe("shell: badges, top bar and log", () => {
     await game.openPanel("orders");
     await page.locator('[data-testid^="fill-"]:enabled').first().click();
     await game.openPanel("desk");
-    const credits = await game.value("credits");
+    const credits = await game.value("topbar-credits");
     expect(credits).toBeGreaterThan(0);
     await expect(page.getByTestId("topbar-credits")).toContainText(/\d.*Cr/);
     await expect(page.getByTestId("topbar-steel")).toContainText(/\d.*STEEL/);
