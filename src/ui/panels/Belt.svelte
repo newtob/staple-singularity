@@ -31,6 +31,8 @@
   const m = $derived(game.model);
   const belt = $derived(m.belt);
 
+  const DISMANTLE_QUANTITIES = [1, 10] as const;
+
   function isDisabled(row: StructureRow, index: number, qty: number): boolean {
     const cost = row.costs[index] ?? Number.POSITIVE_INFINITY;
     return row.isLocked || (qty > 1 && !belt.isBulk) || m.res.staples < cost;
@@ -72,6 +74,20 @@
           </Item.Description>
         </Item.Content>
         <Item.Actions>
+          <ButtonGroup.Root aria-label={`Dismantle ${NAMES[row.id]}`}>
+            {#each DISMANTLE_QUANTITIES as qty (qty)}
+              <Button
+                variant="outline"
+                size="sm"
+                data-testid={`dismantle-${row.id}-${qty}`}
+                disabled={row.count < qty}
+                aria-label={`Dismantle ${qty} ${NAMES[row.id]}, with no refund`}
+                onclick={() => act({ kind: "dismantle", structure: row.id, qty })}
+              >
+                −{qty}
+              </Button>
+            {/each}
+          </ButtonGroup.Root>
           <ButtonGroup.Root aria-label={`Build ${NAMES[row.id]}`}>
             {#each BUILD_QUANTITIES as qty, index (qty)}
               <Button

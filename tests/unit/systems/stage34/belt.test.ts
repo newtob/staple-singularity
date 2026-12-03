@@ -7,6 +7,7 @@ import { attritionChance, attritionSystem } from "../../../../src/engine/systems
 import {
   beltSystem,
   buildStructures,
+  dismantleStructures,
   miningRate,
   structureCost,
   surveyedReserve,
@@ -38,6 +39,28 @@ describe("structure cost", () => {
     expect(structureCost("rig", 3, 1)).toBeCloseTo(BELT_STRUCTURES.rig.baseCost * BELT_STRUCTURES.rig.growth ** 3);
     const sum = [0, 1, 2, 3].reduce((acc, i) => acc + BELT_STRUCTURES.foundry.baseCost * 1.1 ** (2 + i), 0);
     expect(structureCost("foundry", 2, 4)).toBeCloseTo(sum, 0);
+  });
+});
+
+describe("dismantle command", () => {
+  it("is locked before the belt", () => {
+    const { state, ctx } = makeEngine(1);
+    expect(dispatch(state, { kind: "dismantle", structure: "foundry", qty: 1 }, ctx)).toEqual({
+      ok: false,
+      error: { reason: "locked" },
+    });
+  });
+
+  it("removes structures without a refund and refuses more than are owned", () => {
+    const { state } = beltEngine();
+    setCounts(state, { foundry: 12 });
+    state.res.staples = 500;
+    expect(dismantleStructures(state, "foundry", 10).ok).toBe(true);
+    expect(state.belt.counts.foundry).toBe(2);
+    expect(state.res.staples).toBe(500);
+    expect(dismantleStructures(state, "foundry", 3)).toEqual({ ok: false, error: { reason: "invalid" } });
+    expect(dismantleStructures(state, "foundry", 0)).toEqual({ ok: false, error: { reason: "invalid" } });
+    expect(state.belt.counts.foundry).toBe(2);
   });
 });
 

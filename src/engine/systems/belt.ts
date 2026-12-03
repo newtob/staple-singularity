@@ -48,6 +48,19 @@ export function buildStructures(state: GameState, structure: BeltStructureId, qt
   return ok(undefined);
 }
 
+/** Scraps `qty` structures with no refund, for a player who has built too many. Mutates `state` only on success. */
+export function dismantleStructures(
+  state: GameState,
+  structure: BeltStructureId,
+  qty: number,
+): Result<void, BuildError> {
+  if (!isBeltActive(state)) return err({ reason: "locked" });
+  if (!Number.isInteger(qty) || qty < 1 || qty > MAX_BUILD_QTY) return err({ reason: "invalid" });
+  if (qty > state.belt.counts[structure]) return err({ reason: "invalid" });
+  state.belt.counts[structure] -= qty;
+  return ok(undefined);
+}
+
 /** Survey craft reveal sectors (each craft finishes one in `SURVEY_TIME / surveyMult` s on average), then rigs mine. */
 export function beltSystem(state: GameState, dt: number, ctx: EngineCtx): void {
   if (!isBeltActive(state)) return;

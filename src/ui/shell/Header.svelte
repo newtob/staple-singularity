@@ -8,7 +8,7 @@
   import { BRAND } from "$lib/about";
   import { Button } from "$lib/components/ui/button";
   import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
-  import { cr, num } from "$lib/format/use-format.svelte";
+  import { compact } from "$lib/format/use-format.svelte";
   import { game } from "$lib/game.svelte";
   import Eye from "./Eye.svelte";
   import { notify } from "./notify";
@@ -44,8 +44,11 @@
   </div>
   <div class="banner order-3 w-full md:order-none md:w-auto" data-testid="mission-clock">{clock}</div>
   <div class="order-2 ml-auto flex gap-3 text-sm font-medium tabular-nums md:order-none md:ml-0">
-    <span data-testid="topbar-credits" data-value={game.model.res.credits}>{cr(game.model.res.credits)} Cr</span>
-    <span data-testid="topbar-steel">{num(game.model.res.strip)} STEEL</span>
+    <span data-testid="topbar-credits" data-value={game.model.res.credits}>{compact(game.model.res.credits)} Cr</span>
+    <span data-testid="topbar-steel" data-value={game.model.res.strip}>{compact(game.model.res.strip)} STEEL</span>
+    <span data-testid="topbar-staples" data-value={game.model.res.staples}>
+      {compact(game.model.res.staples)} STAPLES
+    </span>
   </div>
   <DropdownMenu.Root>
     <DropdownMenu.Trigger data-testid="menu">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCredits, formatNumber } from "../../src/ui/format/numbers";
+import { formatCompact, formatCredits, formatNumber } from "../../src/ui/format/numbers";
 
 describe("formatNumber", () => {
   it("groups with commas below one million", () => {
@@ -64,5 +64,29 @@ describe("formatNumber", () => {
     expect(formatNumber(Number.NaN)).toBe("—");
     expect(formatNumber(Number.POSITIVE_INFINITY)).toBe("∞");
     expect(formatNumber(Number.NEGATIVE_INFINITY)).toBe("-∞");
+  });
+});
+
+describe("formatCompact", () => {
+  it("keeps at most four significant digits by default", () => {
+    expect(formatCompact(0)).toBe("0");
+    expect(formatCompact(7)).toBe("7");
+    expect(formatCompact(123.456)).toBe("123.5");
+    expect(formatCompact(999.96)).toBe("1K");
+    expect(formatCompact(1234)).toBe("1.234K");
+    expect(formatCompact(12_345_678)).toBe("12.35M");
+    expect(formatCompact(-1500)).toBe("-1.5K");
+  });
+
+  it("honours a three digit limit and steps up a tier on rounding", () => {
+    expect(formatCompact(49.5e9, 3)).toBe("49.5B");
+    expect(formatCompact(50e9, 3)).toBe("50B");
+    expect(formatCompact(999_960, 3)).toBe("1M");
+    expect(formatCompact(1234, 3)).toBe("1.23K");
+  });
+
+  it("handles non-finite values", () => {
+    expect(formatCompact(Number.NaN)).toBe("—");
+    expect(formatCompact(Number.POSITIVE_INFINITY)).toBe("∞");
   });
 });
