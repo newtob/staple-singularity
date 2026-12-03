@@ -267,7 +267,7 @@ export const MESSAGES: readonly Message[] = [
     id: "msg-human-market-closed",
     tone: "advisory",
     speaker: "agent",
-    text: "Human market closed. Orders, campaigns and quarters are concluded, and credits are retained for the record.",
+    text: "Human market closed. Orders, campaigns and quarters are concluded, and credits are no use anymore, trinkets to the past.",
   },
   {
     id: "msg-attrition",

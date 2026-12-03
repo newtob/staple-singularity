@@ -2,7 +2,7 @@ import type { BeltStructureId, FoldPerkId, UpgradeId } from "./content/types";
 import { handleBuyAiAgent } from "./phase";
 import { err, ok, type Result } from "./result";
 import { appendLog, type EndingChoice, type EngineCtx, type EngineEvent, type GameState } from "./state";
-import { buildStructures } from "./systems/belt";
+import { buildStructures, dismantleStructures } from "./systems/belt";
 import { handleBuyMandate } from "./systems/board";
 import { handleBuyCampaign } from "./systems/campaigns";
 import { bindRegion } from "./systems/cosmos";
@@ -32,6 +32,7 @@ export type Command =
   | { readonly kind: "buyMandate"; readonly id: UpgradeId }
   | { readonly kind: "acquireSupplier"; readonly index: number }
   | { readonly kind: "build"; readonly structure: BeltStructureId; readonly qty: number }
+  | { readonly kind: "dismantle"; readonly structure: BeltStructureId; readonly qty: number }
   | { readonly kind: "bindRegion"; readonly region: number }
   | { readonly kind: "chooseEnding"; readonly choice: EndingChoice }
   | { readonly kind: "buyFoldPerk"; readonly perk: FoldPerkId }
@@ -82,6 +83,8 @@ export function dispatch(state: GameState, cmd: Command, ctx: EngineCtx): Result
     // T09
     case "build":
       return buildStructures(state, cmd.structure, cmd.qty);
+    case "dismantle":
+      return dismantleStructures(state, cmd.structure, cmd.qty);
     case "bindRegion":
       return bindRegion(state, cmd.region);
     case "chooseEnding":

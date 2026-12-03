@@ -170,6 +170,7 @@ test.describe("shell: badges, top bar and log", () => {
     expect(credits).toBeGreaterThan(0);
     await expect(page.getByTestId("topbar-credits")).toContainText(/\d.*Cr/);
     await expect(page.getByTestId("topbar-steel")).toContainText(/\d.*STEEL/);
+    await expect(page.getByTestId("topbar-staples")).toContainText(/\d.*STAPLES/);
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize()?.width ?? 360);
   });

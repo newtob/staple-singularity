@@ -53,6 +53,31 @@ export function formatNumber(value: number, form: NumberForm = "long", options: 
   return form === "short" ? `${sign}${mantissa}${scale.short}` : `${sign}${mantissa} ${scale.long}`;
 }
 
+const COMPACT_SUFFIXES: readonly string[] = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+
+/**
+ * A tight readout of at most `digits` significant digits, e.g. `123.4`, `1.234K`, `49.5B` (3 digits).
+ * Trailing zeros are dropped. Beyond the suffix table it falls back to scientific notation.
+ */
+export function formatCompact(value: number, digits = 4): string {
+  if (Number.isNaN(value)) return "—";
+  if (value === Number.POSITIVE_INFINITY) return "∞";
+  if (value === Number.NEGATIVE_INFINITY) return "-∞";
+  const sign = value < 0 ? "-" : "";
+  const abs = Math.abs(value);
+  let tier = abs < 1 ? 0 : Math.floor(Math.log10(abs) / 3);
+  let mantissa = abs / 1000 ** tier;
+  // Rounding to `digits` can reach 1000 (e.g. 999.96K); step up a tier instead.
+  if (Number(mantissa.toPrecision(digits)) >= 1000) {
+    tier += 1;
+    mantissa = abs / 1000 ** tier;
+  }
+  const suffix = COMPACT_SUFFIXES[tier];
+  if (suffix === undefined) return `${sign}${scientific(abs)}`;
+  const text = Number(mantissa.toPrecision(digits)).toString();
+  return `${sign}${text}${suffix}`;
+}
+
 /** Credits always show two decimals below 1e6. */
 export function formatCredits(value: number, form: NumberForm = "long"): string {
   return formatNumber(value, form, { decimals: 2 });

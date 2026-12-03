@@ -22,9 +22,11 @@ test.describe("stage 4: beyond the infinite", () => {
     const coherenceBefore = await game.value("coherence");
     expect(entropyBefore).toBeGreaterThan(ENTROPY_BIND_DROP);
 
+    // The Ready-to-bind list is gone; binding is by clicking a node, with visually hidden buttons for the keyboard.
     const bind = page.locator('[data-testid^="bind-"]:enabled').first();
-    await expect(bind).toBeVisible();
-    await bind.click();
+    await expect(bind).toBeAttached();
+    await bind.focus();
+    await page.keyboard.press("Enter");
 
     // The readout lags the engine by up to one tick (0.05 entropy), so allow half a point either way.
     await expect.poll(() => game.value("entropy")).toBeCloseTo(entropyBefore - ENTROPY_BIND_DROP, 0);

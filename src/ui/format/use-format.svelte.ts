@@ -2,7 +2,7 @@
 import { MediaQuery } from "svelte/reactivity";
 import { LABELS, type LabelId } from "../engine-adapter";
 import { game } from "../game.svelte";
-import { formatCredits, formatNumber } from "./numbers";
+import { formatCompact, formatCredits, formatNumber } from "./numbers";
 
 const isSm = new MediaQuery("min-width: 640px", true);
 
@@ -14,6 +14,11 @@ export function label(id: LabelId): string {
 /** Price-tag label: always short. */
 export function shortLabel(id: LabelId): string {
   return LABELS[id].short;
+}
+
+/** At most `digits` significant digits (default 4), for tight spaces such as the top bar. */
+export function compact(value: number, digits = 4): string {
+  return formatCompact(value, digits);
 }
 
 export function num(value: number, decimals = 0): string {
