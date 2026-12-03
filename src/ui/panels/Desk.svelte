@@ -2,7 +2,7 @@
   import { Button } from "$lib/components/ui/button";
   import { Kbd } from "$lib/components/ui/kbd";
   import { Progress } from "$lib/components/ui/progress";
-  import { cr, label, num } from "$lib/format/use-format.svelte";
+  import { label, num } from "$lib/format/use-format.svelte";
   import { game } from "$lib/game.svelte";
   import { act } from "./act";
   import FoldPerks from "./FoldPerks.svelte";
@@ -26,7 +26,6 @@
   <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
     <Stat label={label("staples")} value={num(res.staples)} raw={res.staples} testid="staples-count" />
     <Stat label={label("strip")} value={num(res.strip)} raw={res.strip} testid="strip-count" />
-    <Stat label={label("credits")} value={cr(res.credits)} raw={res.credits} testid="credits" hint={isOpen ? undefined : "Frozen"} />
     <Stat
       label={label("reputation")}
       value={num(res.reputation, 1)}

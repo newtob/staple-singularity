@@ -21,7 +21,6 @@
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
       <Stat label="Strip price" value={`${num(s.supplyMult * 100, 1)}%`} hint="of the base lot price" />
       <Stat label="Lot size" value={`${num(s.lotMult * 100)}%`} hint="of the base lot" />
-      <Stat label="Credits" value={cr(m.res.credits)} />
     </div>
     <ol class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3" aria-label="Suppliers">
       {#each s.suppliers as supplier (supplier.n)}

@@ -58,7 +58,7 @@ describe("stage 2 order size growth", () => {
 });
 
 describe("supplier costs", () => {
-  it("are 80 percent below the original table", () => {
-    expect(SUPPLIER_COSTS).toEqual([2_000, 5_000, 12_000, 30_000, 80_000, 200_000]);
+  it("follow the cheaper table", () => {
+    expect(SUPPLIER_COSTS).toEqual([1_200, 1_900, 3_100, 4_900, 7_900, 12_600]);
   });
 });

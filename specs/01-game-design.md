@@ -110,7 +110,7 @@ industry, to the asteroid belt, to binding regions of the cosmos together.
 
 ### 3.4 Campaigns
 
-- A campaign level costs `100 × 2^(level − 1)` credits.
+- A campaign level costs `60 × 2^(level − 1)` credits.
 - It shortens `orderInterval` (see 3.3).
 
 ### 3.5 Exit gate: Buy AI Agent
@@ -226,12 +226,12 @@ never hard-coded in the UI.
 
   | Supplier | Cost (credits) |
   |---|---|
-  | 1 | 2,000 |
-  | 2 | 5,000 |
-  | 3 | 12,000 |
-  | 4 | 30,000 |
-  | 5 | 80,000 |
-  | 6 | 200,000 |
+  | 1 | 1,200 |
+  | 2 | 1,900 |
+  | 3 | 3,100 |
+  | 4 | 4,900 |
+  | 5 | 7,900 |
+  | 6 | 12,600 |
 
 - Each acquisition multiplies `supplyMult` by 0.92 and `STRIP_LOT` by 1.5.
 

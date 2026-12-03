@@ -341,9 +341,9 @@ describe("setPrice and campaigns", () => {
   });
 
   it.each([
-    { level: 1, cost: 100 },
-    { level: 2, cost: 200 },
-    { level: 5, cost: 1600 },
+    { level: 1, cost: 60 },
+    { level: 2, cost: 120 },
+    { level: 5, cost: 960 },
   ])("campaign level $level costs $cost", ({ level, cost }) => {
     const e = setup();
     e.state.desk.campaignLevel = level;
@@ -356,7 +356,7 @@ describe("setPrice and campaigns", () => {
     e.state.res.credits = 150;
     expect(send(e, { kind: "buyCampaign" }).ok).toBe(true);
     expect(e.state.desk.campaignLevel).toBe(2);
-    expect(e.state.res.credits).toBe(50);
+    expect(e.state.res.credits).toBe(90);
     e.state.phase = "belt";
     expect(reasonOf(send(e, { kind: "buyCampaign" }))).toBe("locked");
   });

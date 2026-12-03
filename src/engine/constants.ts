@@ -83,7 +83,7 @@ export const CUSTOMER_TYPES: readonly CustomerType[] = [
   },
 ];
 
-export const CAMPAIGN_BASE_COST = 100;
+export const CAMPAIGN_BASE_COST = 60;
 export const CAMPAIGN_COST_GROWTH = 2;
 
 export const REP_GATE = 100;
@@ -126,7 +126,7 @@ export const QUARTER_HIT_MAX = 20;
 export const QUARTER_MISS_PENALTY = 3;
 export const CONFIDENCE_MAX = 100;
 
-export const SUPPLIER_COSTS: readonly number[] = [2_000, 5_000, 12_000, 30_000, 80_000, 200_000];
+export const SUPPLIER_COSTS: readonly number[] = [1_200, 1_900, 3_100, 4_900, 7_900, 12_600];
 export const SUPPLIER_SUPPLY_FACTOR = 0.92;
 export const SUPPLIER_LOT_FACTOR = 1.5;
 

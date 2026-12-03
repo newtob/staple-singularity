@@ -44,7 +44,7 @@
   </div>
   <div class="banner order-3 w-full md:order-none md:w-auto" data-testid="mission-clock">{clock}</div>
   <div class="order-2 ml-auto flex gap-3 text-sm font-medium tabular-nums md:order-none md:ml-0">
-    <span data-testid="topbar-credits">{cr(game.model.res.credits)} Cr</span>
+    <span data-testid="topbar-credits" data-value={game.model.res.credits}>{cr(game.model.res.credits)} Cr</span>
     <span data-testid="topbar-steel">{num(game.model.res.strip)} STEEL</span>
   </div>
   <DropdownMenu.Root>

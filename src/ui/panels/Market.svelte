@@ -39,7 +39,6 @@
       <Stat label="Lot price" value={cr(market.stripPrice)} />
       <Stat label="Lot size" value={num(market.stripLot)} hint={label("strip")} />
       <Stat label={label("strip")} value={num(m.res.strip)} />
-      <Stat label={label("credits")} value={cr(m.res.credits)} />
     </div>
 
     <Sparkline
