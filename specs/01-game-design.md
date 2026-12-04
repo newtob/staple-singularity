@@ -131,13 +131,16 @@ in the stage-1 part of the tick.
 
 | Stock | Threshold | Grant | Log line on episode start (variant 0) |
 |---|---|---|---|
-| `strip` | `< RESCUE_THRESHOLD (100)` | `RESCUE_RATE (10) × dt` per tick | "Steel strip sweeping producing results" |
+| `strip` | `< STRIP_RESCUE_THRESHOLD (10)` | `STRIP_RESCUE_RATE (0.5) × dt` per tick | "Steel strip sweeping producing results" |
 | `staples` | `< RESCUE_THRESHOLD (100)` | `RESCUE_RATE (10) × dt` per tick | "sweeping is fun, more staples found" |
 
+- Strip is swept at the start of the tick, before production, so the presses use the trickle and the stock stays at
+  zero while demand exceeds it. Strip really runs out, and the player is held to about 0.5 staples/s until they buy
+  more. Staples are swept at the end of the tick.
 - An **episode** starts when the stock is below the threshold and its flag in `state.desk.rescue` (`strip` or
   `staples`) is `false`. The flag is set to `true` and the line is logged once.
 - While the flag is `true` and the stock is below the threshold, the grant is applied every tick. Grants never push the
-  stock above the threshold (clamp to `RESCUE_THRESHOLD`).
+  stock above its threshold (clamp to `STRIP_RESCUE_THRESHOLD` or `RESCUE_THRESHOLD`).
 - When the stock is at or above the threshold, no grant is applied and the flag is reset to `false`, so a later dip
   starts a new episode and logs again.
 - Swept staples are added to `staples` only, not `staplesTotal`: they were found, not made.

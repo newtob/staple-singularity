@@ -91,10 +91,14 @@ export const REP_GATE = 100;
 export const AI_AGENT_COST = 50;
 
 // ---- Stage 1 soft-lock rescue (01-game-design.md section 3.6) ----
-/** Strip or staples below this are topped up. */
+/** Staples below this are topped up. */
 export const RESCUE_THRESHOLD = 100;
-/** Units per second granted while below the threshold. */
+/** Staples per second granted while below the threshold. */
 export const RESCUE_RATE = 10;
+/** Strip below this gets the slow trickle. Small, so the stock really does run dry and the player feels it. */
+export const STRIP_RESCUE_THRESHOLD = 10;
+/** Strip per second in the trickle. About half a bench press, so running dry slows the desk to a crawl. */
+export const STRIP_RESCUE_RATE = 0.5;
 
 // ---- Tab badges (01-game-design.md section 10.1) ----
 /** `desk.stripSamples` keeps this many once-per-second strip readings. */
