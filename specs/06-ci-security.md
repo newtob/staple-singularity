@@ -39,7 +39,7 @@ dependency-review, secret scanning and push protection are all free.
 | `test` | setup → `pnpm -s test:cov` → upload the coverage artifact | |
 | `sim` | setup → `pnpm -s sim` (long-run pacing, `08-testing.md` §3) | |
 | `build` | setup → `pnpm -s build` → upload the `dist` artifact (retention 7 days) | |
-| `e2e` | setup → `pnpm exec playwright install --with-deps chromium webkit` → `pnpm -s e2e` (local suites against `vite preview`) → always upload `playwright-report` | `build` |
+| `e2e` | setup → `pnpm exec playwright install --with-deps chromium` → `pnpm -s e2e` (local suites against `vite preview`) → always upload `playwright-report` | `build` |
 | `sast` | `uvx semgrep==<pinned> …` through `just sast`. Install `just` with `extractions/setup-just` (SHA-pinned) or `uv tool install rust-just`. | |
 | `secrets` | checkout with `fetch-depth: 0` → install gitleaks at a pinned version (§3) → `bash scripts/ci/secrets-full.sh` → download the `dist` artifact → `gitleaks dir dist --redact` | `build` |
 
