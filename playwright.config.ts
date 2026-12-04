@@ -5,6 +5,8 @@ const LOCAL_PORT = process.env["E2E_PORT"] ?? "4173";
 const LOCAL_URL = `http://localhost:${LOCAL_PORT}`;
 const baseURL = process.env["E2E_BASE_URL"] ?? LOCAL_URL;
 const isDeployed = baseURL.startsWith("https://");
+// WebKit is half of the suite's run time and needs a large apt install, so it is opt-in: `E2E_WEBKIT=1 just e2e`.
+const withWebkit = process.env["E2E_WEBKIT"] === "1";
 const bypassSecret = process.env["VERCEL_AUTOMATION_BYPASS_SECRET"];
 
 // The secret is only ever placed in request headers. It is never logged or written to a report.
@@ -42,7 +44,9 @@ export default defineConfig({
         hasTouch: true,
       },
     },
-    { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 800 } } },
+    ...(withWebkit
+      ? [{ name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 800 } } }]
+      : []),
   ],
   ...(isDeployed
     ? {}

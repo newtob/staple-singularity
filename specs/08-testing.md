@@ -97,7 +97,8 @@ Coverage (v8): at least 85 % lines for `src/engine/**`. The UI is covered by Pla
 - **Projects:**
   - `chromium-desktop` (1280×800);
   - `mobile` (Chromium, 360×740, `isMobile`, `hasTouch`);
-  - `webkit` (desktop).
+  - `webkit` (desktop), only when `E2E_WEBKIT=1`. CI leaves it out: it was half the run time, and its apt install
+    once hit the job timeout (run 47163792085). Run it locally before a release.
 - **Retained output:** `trace: 'retain-on-failure'`, `screenshot: 'only-on-failure'`, `video: 'retain-on-failure'`,
   and the HTML report goes to `playwright-report/`.
 - **Bypass headers:** when `VERCEL_AUTOMATION_BYPASS_SECRET` is set, add `extraHTTPHeaders`:
